@@ -1,0 +1,4107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SOLARIS ’27">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0F172A">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23FF2E5B'/><stop offset='100%' stop-color='%23F59E0B'/></linearGradient></defs><rect width='100' height='100' rx='22' fill='%230F172A'/><polygon points='50,18 76,50 50,82 24,50' fill='url(%23g)'/></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23FF2E5B'/><stop offset='100%' stop-color='%23F59E0B'/></linearGradient></defs><rect width='180' height='180' fill='%230F172A'/><polygon points='90,34 136,90 90,146 44,90' fill='url(%23g)'/></svg>">
+<title>SOLARIS ’27 — Personal Year Planner</title>
+<style>
+  :root {
+    --bg: #F4F6FA;
+    --surface: #FFFFFF;
+    --surface-2: #F1F4F9;
+    --surface-3: #E6EBF3;
+    --ink: #0F172A;
+    --ink-2: #334155;
+    --ink-3: #64748B;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
+
+    /* Primary Goal Accent: Electric Coral + Solar Gold */
+    --goal: #FF2E5B;
+    --goal-2: #FF7A18;
+    --goal-soft: #FFF0F3;
+    --goal-border: #FDA4AF;
+    --gold: #F59E0B;
+    --grad-solar: linear-gradient(135deg, #FF2E5B 0%, #FF6B35 55%, #F59E0B 100%);
+    --grad-dark: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+
+    /* 4 Secondary Pillars + Personal */
+    --savings: #059669;
+    --savings-soft: #ECFDF5;
+    --academics: #2563EB;
+    --academics-soft: #EFF6FF;
+    --career: #D97706;
+    --career-soft: #FFFBEB;
+    --social: #7C3AED;
+    --social-soft: #F5F3FF;
+    --personal: #475569;
+    --personal-soft: #F1F5F9;
+
+    --radius: 16px;
+    --radius-sm: 9px;
+    --shadow: 0 4px 16px rgba(15,23,42,0.05), 0 1px 3px rgba(15,23,42,0.04);
+    --shadow-lg: 0 18px 44px rgba(15,23,42,0.16);
+    --glow-goal: 0 6px 20px rgba(255,46,91,0.30);
+    --font-sans: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    --font-serif: "Georgia", "Iowan Old Style", "Palatino Linotype", serif;
+    --transition: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background:
+      radial-gradient(950px 420px at 8% -4%, rgba(255,46,91,0.08), transparent 60%),
+      radial-gradient(850px 420px at 92% -4%, rgba(245,158,11,0.10), transparent 60%),
+      var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 7px 13px;
+    font-weight: 600;
+    transition: all var(--transition);
+  }
+  button:hover { background: var(--surface-2); transform: translateY(-1px); box-shadow: 0 3px 10px rgba(15,23,42,0.06); }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--goal); outline-offset: 2px;
+  }
+  button.primary {
+    background: var(--grad-dark); color: #fff; border-color: #0F172A;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.22);
+  }
+  button.primary:hover { filter: brightness(1.12); }
+  button.goal-btn {
+    background: var(--grad-solar); color: #fff; border: none;
+    box-shadow: var(--glow-goal);
+  }
+  button.goal-btn:hover { filter: brightness(1.06); box-shadow: 0 8px 26px rgba(255,46,91,0.40); }
+  button.ghost { background: transparent; border-color: transparent; box-shadow: none; }
+  button.ghost:hover { background: var(--surface-2); transform: none; box-shadow: none; }
+  button.danger { color: #BE123C; border-color: #FECDD3; background: #FFF1F2; }
+  button.danger:hover { background: #FFE4E6; }
+  button.sm { padding: 5px 10px; font-size: 12px; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+  /* Top App Bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(226,232,240,0.95);
+    padding: 10px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    box-shadow: 0 4px 20px rgba(15,23,42,0.04);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-title {
+    font-family: var(--font-serif);
+    font-size: 21px; font-weight: 800; letter-spacing: 0.06em;
+    background: var(--grad-solar);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .brand-sub {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em;
+    color: var(--ink-2); font-weight: 800;
+    background: var(--surface-2); padding: 3px 8px; border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+  .anchor-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 3px 10px 3px 4px; border-radius: 999px;
+    background: var(--grad-dark); color: #fff; border: 1px solid rgba(245,158,11,0.55);
+    font-size: 11px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(15,23,42,0.18);
+  }
+  .anchor-pill:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(255,46,91,0.28); }
+  .anchor-pill img {
+    width: 26px; height: 26px; border-radius: 50%; object-fit: cover; object-position: center 22%;
+    border: 1.5px solid #F59E0B;
+  }
+
+  .nav-tabs {
+    display: flex; gap: 4px; background: var(--surface-2);
+    padding: 4px; border-radius: 12px; border: 1px solid var(--border);
+  }
+  .nav-tab {
+    border: none; background: transparent; padding: 7px 15px;
+    border-radius: 9px; font-weight: 700; color: var(--ink-2); font-size: 13px;
+    box-shadow: none;
+  }
+  .nav-tab:hover { transform: none; box-shadow: none; color: var(--ink); }
+  .nav-tab.active {
+    background: var(--grad-dark); color: #fff;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.2);
+  }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .storage-pill {
+    font-size: 11px; color: var(--ink-2); font-weight: 600;
+    background: var(--surface-2); padding: 4px 9px; border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+  .storage-pill.warn { background: #FFF1F2; color: #BE123C; border-color: #FDA4AF; font-weight: 700; }
+
+  .banner-warn {
+    display: none; background: #FFF1F2; color: #9F1239;
+    border-bottom: 1px solid #FDA4AF; padding: 10px 20px; font-size: 13px; font-weight: 600;
+    align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .banner-warn.show { display: flex; }
+
+  .container { max-width: 1440px; width: 100%; margin: 0 auto; padding: 20px 20px 64px; }
+  .card, .month-hero-grid > *, .goal-hero > * { min-width: 0; }
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn var(--transition); }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .month-stage.turn-next { animation: turnNext 340ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .month-stage.turn-prev { animation: turnPrev 340ms cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes turnNext {
+    0% { opacity: 0.25; transform: perspective(1000px) rotateY(-8deg) translateX(18px); }
+    100% { opacity: 1; transform: none; }
+  }
+  @keyframes turnPrev {
+    0% { opacity: 0.25; transform: perspective(1000px) rotateY(8deg) translateX(-18px); }
+    100% { opacity: 1; transform: none; }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .card-title { font-size: 15px; font-weight: 800; margin: 0; letter-spacing: -0.01em; }
+  .muted { color: var(--ink-3); font-size: 12px; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    border: 1px solid transparent;
+  }
+  .chip.fitness { background: var(--goal-soft); color: var(--goal); border-color: var(--goal-border); }
+  .chip.savings { background: var(--savings-soft); color: var(--savings); border-color: #A7F3D0; }
+  .chip.academics { background: var(--academics-soft); color: var(--academics); border-color: #BFDBFE; }
+  .chip.career { background: var(--career-soft); color: var(--career); border-color: #FDE68A; }
+  .chip.social { background: var(--social-soft); color: var(--social); border-color: #DDD6FE; }
+  .chip.personal { background: var(--personal-soft); color: var(--personal); border-color: #CBD5E1; }
+
+  /* GOAL VIEW ONLY: 4-Pillar Cards with Interactive Progress Squares */
+  .pillars-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  .pillar-mini {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 7px;
+    border-top: 3px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .pillar-mini.savings { border-top-color: var(--savings); }
+  .pillar-mini.academics { border-top-color: var(--academics); }
+  .pillar-mini.career { border-top-color: var(--career); }
+  .pillar-mini.social { border-top-color: var(--social); }
+  .pillar-mini-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 800; }
+  .pillar-mini input {
+    border: 1px solid transparent; background: transparent; padding: 2px 4px;
+    border-radius: 6px; font-size: 12px; width: 100%; color: var(--ink-2); font-weight: 500;
+  }
+  .pillar-mini input:hover, .pillar-mini input:focus { border-color: var(--border-strong); background: var(--surface-2); color: var(--ink); }
+
+  .sq-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-height: 22px; }
+  .sq {
+    width: 14px; height: 14px; border-radius: 4px;
+    border: 1.5px solid var(--border-strong); background: var(--surface);
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    transition: all 140ms ease; flex-shrink: 0;
+  }
+  .sq:hover { transform: scale(1.15); border-color: var(--ink); }
+  .sq.done.savings { background: var(--savings); border-color: var(--savings); }
+  .sq.done.academics { background: var(--academics); border-color: var(--academics); }
+  .sq.done.career { background: var(--career); border-color: var(--career); }
+  .sq.done.social { background: var(--social); border-color: var(--social); }
+  .sq.done.fitness { background: var(--goal); border-color: var(--goal); }
+  .sq.done::after { content: "✓"; color: #fff; font-size: 9px; font-weight: 900; line-height: 1; }
+
+  /* YEAR VIEW */
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .toolbar-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .filter-pill {
+    padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink-2);
+  }
+  .filter-pill.active { background: var(--grad-dark); color: #fff; border-color: #0F172A; }
+  .filter-pill.goal-pill.active { background: var(--grad-solar); border-color: transparent; color: #fff; box-shadow: var(--glow-goal); }
+
+  .timeline-wrap {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow-x: auto; box-shadow: var(--shadow);
+  }
+  .timeline-table { min-width: 1120px; width: 100%; }
+  .tl-header {
+    display: grid; grid-template-columns: 100px repeat(31, minmax(30px, 1fr));
+    background: var(--grad-dark); color: #fff;
+    position: sticky; top: 0; z-index: 5;
+  }
+  .tl-hcell {
+    padding: 9px 2px; text-align: center; font-size: 11px; font-weight: 700;
+    color: rgba(255,255,255,0.88); border-right: 1px solid rgba(255,255,255,0.12);
+  }
+  .tl-row { display: grid; grid-template-columns: 100px 1fr; border-bottom: 1px solid var(--border); position: relative; }
+  .tl-month-label {
+    padding: 8px 10px; background: var(--surface); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; justify-content: space-between; cursor: pointer;
+  }
+  .tl-month-label:hover { background: var(--goal-soft); }
+  .tl-month-name { font-weight: 800; font-size: 13px; color: var(--ink); }
+  .tl-month-meta { font-size: 10px; color: var(--goal); font-weight: 700; }
+  .tl-days-area { position: relative; min-height: 62px; }
+  .tl-day-grid { display: grid; grid-template-columns: repeat(31, minmax(30px, 1fr)); position: absolute; inset: 0; z-index: 1; }
+  .tl-day-cell {
+    border-right: 1px solid #F1F5F9; padding: 2px; font-size: 9px; color: var(--ink-3);
+    cursor: pointer; user-select: none; display: flex; flex-direction: column; align-items: center;
+  }
+  .tl-day-cell:hover { background: rgba(255, 46, 91, 0.08); }
+  .tl-day-cell.weekend { background: #F8FAFC; }
+  .tl-day-cell.invalid { background: #E2E8F0; opacity: 0.45; cursor: default; pointer-events: none; }
+  .tl-day-cell.drop-target { background: rgba(255, 46, 91, 0.18); outline: 1px dashed var(--goal); }
+
+  .tl-bars-layer { position: relative; z-index: 2; padding-top: 18px; padding-bottom: 6px; pointer-events: none; }
+  .tl-lane { position: relative; height: 23px; margin-bottom: 3px; }
+  .tl-bar {
+    position: absolute; top: 0; height: 21px; border-radius: 6px; padding: 0 14px 0 7px;
+    font-size: 11px; font-weight: 700; line-height: 21px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    pointer-events: auto; cursor: grab; user-select: none;
+    box-shadow: 0 2px 5px rgba(15,23,42,0.09);
+    display: flex; align-items: center; gap: 4px; border: 1px solid rgba(0,0,0,0.06);
+  }
+  .tl-bar:active { cursor: grabbing; }
+  .tl-bar.done { opacity: 0.55; text-decoration: line-through; }
+  .tl-bar.goal-linked {
+    background: var(--grad-solar) !important; color: #fff !important;
+    border: none !important; box-shadow: 0 3px 10px rgba(255,46,91,0.32);
+  }
+  .tl-bar.cat-fitness, .tl-bar.type-gym { background: #DCFCE7 !important; color: #15803D !important; border-color: #86EFAC !important; box-shadow: 0 2px 5px rgba(22,163,74,0.14); }
+  .tl-bar.cat-savings { background: #D1FAE5; color: #065F46; border-color: #6EE7B7; }
+  .tl-bar.cat-academics { background: #DBEAFE; color: #1E40AF; border-color: #93C5FD; }
+  .tl-bar.cat-career { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+  .tl-bar.cat-social { background: #EDE9FE; color: #5B21B6; border-color: #C4B5FD; }
+  .tl-bar.cat-personal { background: #E2E8F0; color: #1E293B; border-color: #CBD5E1; }
+  .tl-bar.type-exam { background: #FEE2E2 !important; color: #B91C1C !important; border-color: #FCA5A5 !important; }
+  .tl-bar.type-assignment { background: #FFEDD5 !important; color: #C2410C !important; border-color: #FDBA74 !important; }
+
+  .tl-resize-handle {
+    position: absolute; right: 0; top: 0; bottom: 0; width: 9px;
+    cursor: ew-resize; border-radius: 0 6px 6px 0;
+    background: rgba(0,0,0,0.16); opacity: 0; transition: opacity 150ms;
+  }
+  .tl-bar:hover .tl-resize-handle { opacity: 1; }
+
+  /* 12 Small Calendars Grid */
+  .year-grid-12 { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .mini-cal-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 13px; box-shadow: var(--shadow);
+  }
+  .mini-cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .mini-cal-title { font-weight: 800; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .mini-cal-title:hover { color: var(--goal); }
+  .mini-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+  .mini-dow { font-size: 10px; font-weight: 800; color: var(--ink-3); padding-bottom: 4px; }
+  .mini-day {
+    font-size: 11px; padding: 4px 1px; border-radius: 6px; cursor: pointer;
+    position: relative; min-height: 26px; display: flex; flex-direction: column; align-items: center;
+  }
+  .mini-day:hover { background: var(--goal-soft); }
+  .mini-day.empty { pointer-events: none; }
+  .mini-dots { display: flex; gap: 2px; margin-top: 2px; flex-wrap: wrap; justify-content: center; }
+  .mini-dot { width: 5px; height: 5px; border-radius: 50%; }
+  .mini-dot.goal { background: var(--goal); transform: rotate(45deg); border-radius: 1px; }
+
+  /* GOAL VIEW */
+  .goal-hero {
+    display: grid; grid-template-columns: 240px 1.25fr 1fr; gap: 16px; margin-bottom: 18px;
+  }
+  .anchor-card {
+    position: relative; border-radius: var(--radius); overflow: hidden;
+    border: 2px solid #F59E0B; box-shadow: 0 12px 32px rgba(245,158,11,0.20);
+    cursor: pointer; min-height: 310px; background: #FFF;
+  }
+  .anchor-card img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center 18%; display: block;
+    transition: transform 350ms ease;
+  }
+  .anchor-card:hover img { transform: scale(1.03); }
+  .anchor-card-cap {
+    position: absolute; inset: auto 0 0 0; padding: 8px 12px;
+    background: linear-gradient(transparent, rgba(15,23,42,0.55));
+    color: #fff; font-size: 11px; font-weight: 700; display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .stat-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .stat-box {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 12px;
+  }
+  .stat-label { font-size: 10px; font-weight: 800; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
+  .stat-val { font-size: 22px; font-weight: 900; margin-top: 2px; }
+  .stat-val.goal-color {
+    background: var(--grad-solar); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .progress-track {
+    height: 12px; background: var(--surface-3); border-radius: 999px;
+    overflow: hidden; margin: 10px 0 6px; position: relative;
+  }
+  .progress-fill {
+    height: 100%; background: var(--grad-solar);
+    border-radius: 999px; width: 0%;
+    box-shadow: 0 0 12px rgba(255,46,91,0.40);
+  }
+  .progress-fill.animate-result { transition: width 850ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+  .goal-months-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .goal-month-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 15px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .goal-month-card.no-time { border-color: #FDBA74; background: #FFFBF5; }
+  .warn-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 700; color: #C2410C;
+    background: #FFEDD5; padding: 2px 8px; border-radius: 999px;
+  }
+  .checkpoint-item { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .checkpoint-item input[type="text"] {
+    flex: 1; border: 1px solid transparent; background: transparent; padding: 2px 4px; border-radius: 4px;
+  }
+  .checkpoint-item input[type="text"]:hover, .checkpoint-item input[type="text"]:focus {
+    border-color: var(--border); background: var(--surface-2);
+  }
+
+  /* MONTH VIEW — Crisp Bright Portrait Left + Structured Dashboard Right */
+  .month-hero-grid {
+    display: grid; grid-template-columns: 310px 1fr; gap: 18px;
+    margin-bottom: 18px; align-items: stretch;
+  }
+  .month-left-col {
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .month-art-box {
+    position: relative; border-radius: var(--radius); overflow: hidden;
+    box-shadow: var(--shadow-lg); cursor: pointer;
+    aspect-ratio: 3 / 4; background: #FFF;
+  }
+  .month-art-box img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block;
+    /* NO dulling or darkening filter! Pure vibrant image */
+  }
+  .month-art-top {
+    position: absolute; top: 12px; left: 12px; right: 12px;
+    display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+  }
+  .month-art-bottom {
+    position: absolute; bottom: 0; left: 0; right: 0; padding: 18px 12px 10px;
+    background: linear-gradient(transparent, rgba(15,23,42,0.48));
+    display: flex; justify-content: flex-end; align-items: center; color: #fff;
+    font-size: 11px; font-weight: 700; pointer-events: none;
+  }
+  .month-target-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow);
+  }
+
+  .month-right-col {
+    display: flex; flex-direction: column; gap: 14px; min-width: 0;
+  }
+  .month-header-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 20px; box-shadow: var(--shadow);
+  }
+  .exam-hub-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 20px; box-shadow: var(--shadow);
+    flex: 1; display: flex; flex-direction: column; gap: 12px;
+  }
+  .exam-table {
+    width: 100%; border-collapse: collapse; font-size: 12.5px;
+  }
+  .exam-table th {
+    text-align: left; font-size: 11px; font-weight: 700; color: var(--ink-3);
+    padding: 6px 8px; border-bottom: 1px solid var(--border);
+  }
+  .exam-table td {
+    padding: 8px 8px; border-bottom: 1px solid var(--surface-2); vertical-align: middle;
+  }
+  .quick-exam-bar {
+    display: grid; grid-template-columns: 1.4fr 130px 130px 130px auto; gap: 8px;
+    background: var(--surface-2); padding: 10px; border-radius: 11px; border: 1px solid var(--border);
+    align-items: end;
+  }
+  .quick-exam-bar label { display: block; font-size: 10px; font-weight: 700; color: var(--ink-3); margin-bottom: 3px; }
+  .quick-exam-bar input {
+    width: 100%; padding: 6px 8px; border: 1px solid var(--border-strong);
+    border-radius: 7px; background: var(--surface); font-size: 12px;
+  }
+  .month-strip-wrap {
+    display: grid; grid-template-columns: 1fr 195px; gap: 12px; align-items: center;
+    margin-top: auto;
+  }
+  .day-strip {
+    display: flex; gap: 3px; flex-wrap: nowrap; overflow-x: auto;
+    background: var(--surface-2); padding: 8px 10px; border-radius: 11px; border: 1px solid var(--border);
+  }
+  .ds-col {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    min-width: 19px; cursor: pointer;
+  }
+  .ds-num { font-size: 9px; font-weight: 700; color: var(--ink-3); }
+  .ds-box {
+    width: 16px; height: 16px; border-radius: 4px;
+    background: #FFFFFF; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ds-box.study { background: #DBEAFE; border-color: #60A5FA; }
+  .ds-box.study::after { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--academics); }
+  .ds-box.exam { background: #FEE2E2; border-color: #F87171; }
+  .ds-box.exam::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #DC2626; }
+  .ds-box.assignment { background: #FFEDD5; border-color: #FB923C; }
+  .ds-box.assignment::after { content: ""; width: 8px; height: 8px; border-radius: 2px; background: #EA580C; }
+  .ds-box.gym { border-color: #86EFAC; background: #DCFCE7; }
+  .ds-box.gym::after { content: "◆"; font-size: 8px; color: #15803D; }
+  .countdown-box {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 11px; padding: 10px 12px; font-size: 12px;
+  }
+
+  .month-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 370px;
+    gap: 18px;
+    align-items: start;
+  }
+  .month-layout > .card { min-width: 0; overflow: hidden; }
+  .month-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+  .m-dow { text-align: center; font-size: 11px; font-weight: 800; color: var(--ink-3); padding-bottom: 4px; }
+  .m-cell {
+    min-width: 0;
+    min-height: 104px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 6px;
+    background: var(--surface);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    overflow: hidden;
+    transition: all 150ms;
+  }
+  .m-cell:hover { border-color: var(--goal); box-shadow: 0 4px 12px rgba(255,46,91,0.10); }
+  .m-cell.empty { background: var(--surface-2); opacity: 0.45; cursor: default; pointer-events: none; }
+  .m-cell.selected { border-color: var(--ink); box-shadow: 0 0 0 2px rgba(15,23,42,0.14); background: #FAFBFD; }
+  .m-cell-num { font-size: 12px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+  .m-pill {
+    display: block;
+    max-width: 100%;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.35;
+  }
+  .agenda-filter-row {
+    display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .agenda-filter-btn {
+    padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--ink-2);
+  }
+  .agenda-filter-btn.active {
+    background: var(--grad-dark); color: #fff; border-color: #0F172A;
+  }
+  .m-pill.goal-linked { background: var(--grad-solar); color: #fff; }
+  .m-pill.cat-fitness, .m-pill.type-gym { background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; }
+  .m-pill.cat-savings { background: var(--savings-soft); color: var(--savings); }
+  .m-pill.cat-academics { background: var(--academics-soft); color: var(--academics); }
+  .m-pill.cat-career { background: var(--career-soft); color: var(--career); }
+  .m-pill.cat-social { background: var(--social-soft); color: var(--social); }
+  .m-pill.cat-personal { background: var(--personal-soft); color: var(--personal); }
+  .m-pill.type-exam { background: #FEE2E2; color: #B91C1C; border: 1px solid #FCA5A5; }
+  .m-pill.type-assignment { background: #FFEDD5; color: #C2410C; border: 1px solid #FDBA74; }
+  .m-pill.done { opacity: 0.5; text-decoration: line-through; }
+
+  .agenda-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px; border: 1px solid var(--border); border-radius: 11px;
+    margin-bottom: 8px; background: var(--surface);
+  }
+  .agenda-item.goal-linked { border-left: 4px solid var(--goal); background: #FFF9FA; }
+  .agenda-item.cat-fitness, .agenda-item.type-gym { border-left: 4px solid #16A34A; background: #F0FDF4; }
+  .agenda-item.type-exam { border-left: 4px solid #DC2626; background: #FEF2F2; }
+  .agenda-item.type-assignment { border-left: 4px solid #EA580C; background: #FFF7ED; }
+  .agenda-item.done { opacity: 0.6; }
+
+  .vb-month-preview {
+    display: none; border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden; cursor: pointer;
+    background: var(--surface-2); position: relative; height: 96px;
+  }
+  .vb-month-preview.show { display: block; }
+
+  /* VISION BOARD */
+  .vb-workspace { display: grid; grid-template-columns: 1fr 290px; gap: 16px; }
+  .vb-canvas {
+    position: relative; width: 100%; height: 600px;
+    background: #F1F3F9;
+    background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+    background-size: 20px 20px;
+    border: 1px solid var(--border-strong); border-radius: var(--radius);
+    overflow: hidden; box-shadow: inset 0 2px 12px rgba(15,23,42,0.05);
+    touch-action: none;
+  }
+  .vb-item {
+    position: absolute; cursor: grab; user-select: none;
+    transform-origin: center center;
+    box-shadow: 0 8px 24px rgba(15,23,42,0.16);
+    border: 2px solid transparent;
+  }
+  .vb-item.selected { border-color: var(--goal); box-shadow: 0 10px 30px rgba(255,46,91,0.28); }
+  .vb-item.fill-board { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; border-radius: 0 !important; }
+  .vb-photo-wrap { width: 100%; height: 100%; overflow: hidden; position: relative; background: #0F172A; }
+  .vb-photo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; transform-origin: center center; }
+  .vb-note { width: 100%; height: 100%; padding: 14px; font-family: var(--font-serif); font-size: 15px; line-height: 1.45; color: var(--ink); overflow: auto; }
+  .vb-resize {
+    position: absolute; right: -6px; bottom: -6px; width: 16px; height: 16px;
+    background: var(--goal); border: 2px solid #fff; border-radius: 50%;
+    cursor: nwse-resize; display: none;
+  }
+  .vb-item.selected .vb-resize { display: block; }
+  .vb-item.fill-board .vb-resize { display: none; }
+
+  /* MODALS */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 100;
+    background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(6px);
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface); border-radius: var(--radius);
+    width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto;
+    padding: 20px; box-shadow: var(--shadow-lg); border: 1px solid var(--border);
+  }
+  .modal.wide { max-width: 780px; }
+  .form-row { margin-bottom: 12px; }
+  .form-row label { display: block; font-size: 12px; font-weight: 700; color: var(--ink-2); margin-bottom: 4px; }
+  .form-row input[type="text"], .form-row input[type="date"], .form-row input[type="number"],
+  .form-row select, .form-row textarea {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm); background: var(--surface);
+  }
+  .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 200;
+    background: var(--grad-dark); color: #fff; padding: 11px 18px;
+    border-radius: 12px; font-size: 13px; font-weight: 600;
+    box-shadow: var(--shadow-lg); opacity: 0; pointer-events: none;
+    transition: opacity 200ms ease, transform 200ms ease; transform: translateY(8px);
+  }
+  .toast.show { opacity: 1; transform: none; }
+
+  /* Fullscreen overlay */
+  .fs-overlay {
+    display: none; position: fixed; inset: 0; z-index: 150;
+    background: rgba(10,12,18,0.92); backdrop-filter: blur(10px);
+    padding: 24px; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .fs-overlay.open { display: flex; }
+  .fs-stage {
+    position: relative; width: min(1200px, 94vw); height: min(760px, 84vh);
+    background: #0F172A; border-radius: 14px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  @media (max-width: 1100px) {
+    .goal-hero, .month-hero-grid, .month-layout { grid-template-columns: 1fr; }
+    .month-art-box { max-width: 340px; margin: 0 auto; }
+    .quick-exam-bar { grid-template-columns: 1fr 1fr; }
+    .month-strip-wrap { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 960px) {
+    .month-layout, .vb-workspace { grid-template-columns: 1fr; }
+    .pillars-bar { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .topbar { padding: 10px 12px; }
+    .container { padding: 12px 10px 50px; }
+    .pillars-bar, .stat-trio, .form-grid-2, .quick-exam-bar { grid-template-columns: 1fr; }
+    .m-cell { min-height: 64px; padding: 4px; }
+    .vb-canvas { height: 420px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Live Timetable Lectures Styling (Purple) */
+  .m-pill.type-lecture {
+    background: #F3E8FF; color: #6B21A8; border: 1px solid #D8B4FE;
+    font-weight: 600;
+  }
+  .agenda-item.type-lecture {
+    border-left: 4px solid #7C3AED; background: #FAF5FF;
+  }
+  .sync-dot {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: #94A3B8; margin-right: 4px; vertical-align: middle;
+  }
+  .sync-dot.ok { background: #10B981; box-shadow: 0 0 6px rgba(16,185,129,0.6); }
+  .sync-dot.syncing { background: #F59E0B; animation: pulseDot 1s infinite; }
+  .sync-dot.err { background: #EF4444; }
+  @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+
+  /* Today Highlight */
+  .m-cell.is-today {
+    border: 2px solid var(--goal);
+    background: linear-gradient(180deg, #FFF5F7 0%, #FFFFFF 100%);
+    box-shadow: 0 0 0 2px rgba(255,46,91,0.14);
+  }
+  .today-badge {
+    font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    background: var(--grad-solar); color: #fff; padding: 1px 5px; border-radius: 999px;
+  }
+  .tl-day-cell.is-today {
+    background: rgba(255, 46, 91, 0.16) !important;
+    color: var(--goal) !important;
+    font-weight: 900;
+    box-shadow: inset 0 2px 0 var(--goal), inset 0 -2px 0 var(--goal);
+  }
+  .mini-day.is-today {
+    background: var(--goal-soft);
+    color: var(--goal);
+    font-weight: 900;
+    outline: 1.5px solid var(--goal);
+  }
+  .ds-col.is-today .ds-num {
+    color: var(--goal);
+    font-weight: 900;
+  }
+  .ds-col.is-today .ds-box {
+    outline: 2px solid var(--goal);
+    outline-offset: 1px;
+  }
+
+
+  /* Mobile Bottom Navigation Bar (hidden on desktop) */
+  .mobile-bottom-nav {
+    display: none;
+  }
+  .m-dots-mobile {
+    display: none;
+  }
+  .cloud-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .mobile-exam-toggle {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    body {
+      padding-bottom: calc(74px + env(safe-area-inset-bottom));
+    }
+    .topbar {
+      padding: 8px 12px;
+      gap: 8px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+    .brand { gap: 7px; flex-shrink: 0; }
+    .brand-title { font-size: 17px; }
+    .brand-sub { display: none; }
+    .anchor-pill span { display: none; }
+    .anchor-pill { padding: 2px; border-radius: 50%; }
+    .nav-tabs { display: none; }
+    .storage-pill, #exportBtn, #restoreBtn, #addEntryGlobalBtn { display: none; }
+    .top-actions { gap: 6px; margin-left: auto; flex-shrink: 0; }
+    .top-actions button.sm { padding: 6px 9px; font-size: 12px; }
+
+    /* Fixed Bottom Tab Bar */
+    .mobile-bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+    }
+    .mbn-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 5px 2px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-3);
+      box-shadow: none;
+      min-height: 44px;
+    }
+    .mbn-btn:hover { background: transparent; transform: none; box-shadow: none; }
+    .mbn-btn .mbn-ico { font-size: 17px; line-height: 1.1; }
+    .mbn-btn.active { color: var(--goal); background: var(--goal-soft); }
+    .mbn-btn.mbn-add {
+      background: var(--grad-solar);
+      color: #fff;
+      border-radius: 14px;
+      box-shadow: var(--glow-goal);
+      margin: 0 4px;
+    }
+    .mbn-btn.mbn-add .mbn-ico { font-size: 20px; font-weight: 800; }
+
+    /* Prevent iOS auto-zoom on form inputs */
+    input[type="text"], input[type="number"], input[type="date"], input[type="password"], select, textarea {
+      font-size: 16px !important;
+    }
+
+    .container { padding: 12px 10px 24px; }
+    .card { padding: 14px; border-radius: 14px; }
+
+    /* Horizontal scrollable filter rows */
+    .toolbar { gap: 8px; margin-bottom: 10px; }
+    .toolbar-group { width: 100%; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+    .toolbar-group > * { flex-shrink: 0; }
+    #yearSearchInput { width: 140px !important; font-size: 13px !important; }
+
+    /* Compact Month Hero on Phone */
+    .month-hero-grid {
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .month-left-col {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+    .month-art-box {
+      max-width: 78px;
+      width: 78px;
+      aspect-ratio: 3 / 4;
+      border-radius: 12px;
+    }
+    .month-art-top, .month-art-bottom { display: none; }
+    .month-target-card { padding: 10px 12px; }
+    .month-header-card { padding: 12px 14px; }
+    #monthTitleHeading { font-size: 21px !important; }
+    .exam-hub-card { padding: 12px 14px; }
+    .mobile-exam-toggle { display: inline-flex; }
+    .exam-hub-body.mobile-collapsed { display: none !important; }
+
+    /* Phone-Friendly Calendar Grid: compact tap cells + clean color dots */
+    .month-cal-grid { gap: 4px; }
+    .m-dow { font-size: 10px; }
+    .m-cell {
+      min-height: 52px;
+      padding: 4px 3px;
+      border-radius: 9px;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 4px;
+    }
+    .m-cell-num {
+      width: 100%;
+      justify-content: center;
+      font-size: 12px;
+      gap: 2px;
+    }
+    .today-badge { display: none; }
+    .m-cell .m-pill, .m-cell > .muted { display: none; }
+    .m-dots-mobile {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 3px;
+      max-width: 100%;
+    }
+    .m-dot-m {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .m-dot-m.gym { background: #16A34A; }
+    .m-dot-m.lecture { background: #7C3AED; }
+    .m-dot-m.exam { background: #DC2626; }
+    .m-dot-m.assignment { background: #EA580C; }
+    .m-dot-m.other { background: #2563EB; }
+
+    /* Touch-friendly Agenda */
+    #monthAgendaList { max-height: none !important; overflow-y: visible !important; }
+    .agenda-item { padding: 12px; }
+    .agenda-item input[type="checkbox"] { width: 20px; height: 20px; }
+
+    /* Goal View mobile polish */
+    .anchor-card { min-height: 180px; max-height: 220px; }
+    .stat-trio { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .stat-box { padding: 8px; }
+    .stat-val { font-size: 18px; }
+    .pillars-bar { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .goal-months-grid { grid-template-columns: 1fr; }
+
+    /* Bottom-sheet Modals on Phone */
+    .modal-backdrop {
+      align-items: flex-end;
+      padding: 0;
+    }
+    .modal, .modal.wide {
+      max-width: 100%;
+      width: 100%;
+      max-height: 90vh;
+      border-radius: 20px 20px 0 0;
+      padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    }
+    .toast {
+      left: 12px;
+      right: 12px;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      text-align: center;
+    }
+  }
+
+</style>
+</head>
+<body>
+
+<header class="topbar" role="banner">
+  <div class="brand">
+    <span class="brand-title">SOLARIS ’27</span>
+    <span class="brand-sub">◆ 2027 Command</span>
+    <button id="globalAnchorPill" class="anchor-pill" title="View SOLARIS ’27 Vision Anchor"><img id="globalAnchorThumb" alt="Anchor"><span>Vision Anchor</span></button>
+  </div>
+
+  <nav class="nav-tabs" role="tablist" aria-label="Planner views">
+    <button class="nav-tab active" role="tab" aria-selected="true" data-view="year">Year</button>
+    <button class="nav-tab" role="tab" aria-selected="false" data-view="goal">Goal</button>
+    <button class="nav-tab" role="tab" aria-selected="false" data-view="month">Month</button>
+    <button class="nav-tab" role="tab" aria-selected="false" data-view="vision">Vision Board</button>
+  </nav>
+
+  <div class="top-actions">
+    <span id="storagePill" class="storage-pill" title="Browser local storage usage">Storage: 0%</span>
+    <button id="cloudSyncBtn" class="sm cloud-badge" title="Two-way GitHub Gist Cloud Sync (Laptop ↔ Phone)"><span id="cloudSyncDot" class="sync-dot"></span>Cloud</button>
+    <button id="timetableBtn" class="sm" title="Manage & sync live class timetable (.ics)"><span id="ttSyncDot" class="sync-dot"></span>Timetable</button>
+    <button id="undoBtn" class="sm" title="Undo last change (Ctrl+Z)" disabled>↶ Undo</button>
+    <button id="exportBtn" class="sm" title="Download dated JSON backup">↓ Backup</button>
+    <button id="restoreBtn" class="sm" title="Restore from JSON backup">↑ Restore</button>
+    <input type="file" id="restoreFileInput" accept="application/json" style="display:none">
+    <button id="addEntryGlobalBtn" class="goal-btn sm">+ New Entry</button>
+  </div>
+</header>
+
+<div id="storageBanner" class="banner-warn" role="alert">
+  <span id="storageBannerText">Browser storage is nearly full. Export a backup and consider removing large Vision Board photos.</span>
+  <button class="sm" onclick="exportBackup()">Export Backup Now</button>
+</div>
+
+<main class="container">
+
+  <!-- ==================== YEAR VIEW ==================== -->
+  <section id="view-year" class="view active" aria-label="Year View">
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button id="yearModeTimeline" class="filter-pill active">365-Day Timeline</button>
+        <button id="yearModeGrid" class="filter-pill">12-Month Grid</button>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;margin-left:8px;cursor:pointer;">
+          <input type="checkbox" id="showRoutinesToggle"> Show routine gym/prep in Year
+        </label>
+      </div>
+      <div class="toolbar-group" id="yearFilterBar">
+        <button class="filter-pill active" data-filter="all">All</button>
+        <button class="filter-pill goal-pill" data-filter="goal">◆ Goal Only</button>
+        <button class="filter-pill" data-filter="fitness">◆ Fitness</button>
+        <button class="filter-pill" data-filter="savings">€ Savings</button>
+        <button class="filter-pill" data-filter="academics">▲ Academics</button>
+        <button class="filter-pill" data-filter="career">★ Career</button>
+        <button class="filter-pill" data-filter="social">● Social</button>
+        <input type="text" id="yearSearchInput" placeholder="Search 2027..." style="padding:5px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;width:150px;">
+      </div>
+    </div>
+
+    <div id="yearTimelineContainer" class="timeline-wrap"></div>
+    <div id="yearGridContainer" class="year-grid-12" style="display:none;"></div>
+  </section>
+
+  <!-- ==================== GOAL VIEW ==================== -->
+  <section id="view-goal" class="view" aria-label="Goal View">
+    <div id="goalPillarsBar" class="pillars-bar"></div>
+
+    <div class="goal-hero">
+      <div class="anchor-card" id="goalAnchorCard" title="Click to view full-screen Solaris ’27 Anchor">
+        <img id="goalAnchorImg" alt="SOLARIS 27 Vision Anchor">
+        <div class="anchor-card-cap">
+          <span>◆ SOLARIS ’27</span>
+          <span style="display:flex;gap:8px;align-items:center;">
+            <button id="uploadAnchorBtn" class="sm" type="button" style="padding:2px 7px;font-size:10px;background:rgba(15,23,42,0.75);color:#fff;border-color:rgba(255,255,255,0.3);">Upload</button>
+            <span style="color:#FCD34D;">Full ⛶</span>
+          </span>
+        </div>
+        <input type="file" id="anchorFileInput" accept="image/*" style="display:none">
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">◆ Primary 2027 Target: Weight & Recomposition</h2>
+            <div class="muted">Gym & meal prep are pre-loaded; only logged weigh-ins animate and update your actual result.</div>
+          </div>
+          <button id="openSuggestionsBtn" class="goal-btn sm">✦ Add Pillar Check-Ins</button>
+        </div>
+
+        <div class="form-grid-2" style="margin-top:8px;">
+          <div class="form-row" style="margin-bottom:0;">
+            <label for="goalStartInput">Starting Weight (Enter Dec 31 reading)</label>
+            <div style="display:flex;gap:6px;">
+              <input type="number" step="0.1" id="goalStartInput">
+              <span style="align-self:center;font-weight:700;" id="goalUnitLabel1">kg</span>
+            </div>
+          </div>
+          <div class="form-row" style="margin-bottom:0;">
+            <label for="goalTargetInput">Dec 31, 2027 Target</label>
+            <div style="display:flex;gap:6px;">
+              <input type="number" step="0.1" id="goalTargetInput">
+              <button id="recalibrateBtn" class="sm" title="Rescale 12 monthly targets using front-loaded water-drop curve">Recalibrate Curve</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-track" aria-label="Goal progress bar">
+          <div id="goalProgressFill" class="progress-fill"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);">
+          <span id="goalProgressCaption">0% toward target</span>
+          <span id="goalDeltaCaption">Remaining: 25.0 kg</span>
+        </div>
+
+        <div class="stat-trio">
+          <div class="stat-box">
+            <div class="stat-label">Planned Actions</div>
+            <div class="stat-val" id="statPlanned">0</div>
+            <div class="muted">Gym & meal prep sessions</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Completed Actions</div>
+            <div class="stat-val" id="statCompleted">0</div>
+            <div class="muted">Checked off (no total change)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Actual Result</div>
+            <div class="stat-val goal-color" id="statActual">—</div>
+            <div class="muted" id="statActualDate">No weigh-in logged yet</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Log or Correct a Weigh-In (Result)</h3>
+          <span class="chip fitness">◆ Updates Result</span>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="logDateInput">Date</label>
+            <input type="date" id="logDateInput" min="2026-12-31" max="2027-12-31" value="2027-01-01">
+          </div>
+          <div class="form-row">
+            <label for="logValueInput">Weight (kg)</label>
+            <input type="number" step="0.1" id="logValueInput" placeholder="e.g. 98.4">
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="logNoteInput">Note (optional)</label>
+          <input type="text" id="logNoteInput" placeholder="Morning fasted weigh-in">
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="logResultBtn" class="goal-btn">Log Weigh-In</button>
+          <span class="muted">Handles values above or beyond target.</span>
+        </div>
+
+        <div style="margin-top:14px;max-height:155px;overflow-y:auto;border-top:1px solid var(--border);padding-top:8px;" id="resultHistoryList"></div>
+      </div>
+    </div>
+
+    <div class="card-header">
+      <h3 class="card-title">12 Monthly Targets, Priorities & Checkpoints</h3>
+      <span class="muted">Months with zero scheduled goal actions are flagged automatically.</span>
+    </div>
+    <div id="goalMonthsGrid" class="goal-months-grid"></div>
+  </section>
+
+  <!-- ==================== MONTH VIEW ==================== -->
+  <section id="view-month" class="view" aria-label="Month View">
+    <div id="monthStage" class="month-stage">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <button id="prevMonthBtn" class="sm">← Prev</button>
+          <select id="monthSelectDropdown" aria-label="Select month" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border-strong);font-weight:700;"></select>
+          <button id="nextMonthBtn" class="sm">Next →</button>
+          <button id="monthTodayBtn" class="sm" title="Jump to current month">Today</button>
+        </div>
+        <div class="toolbar-group">
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#6B21A8;cursor:pointer;background:#F3E8FF;padding:4px 9px;border-radius:999px;border:1px solid #D8B4FE;">
+            <input type="checkbox" id="monthShowLecturesChk" checked> Lectures
+          </label>
+          <button id="monthQuickSyncBtn" class="sm" title="Check timetable link for updates now">↻ Sync</button>
+          <button id="aiPromptBtn" class="sm">✦ Plan Month (Copy AI Prompt)</button>
+          <button id="aiImportBtn" class="sm">↓ Review & Import Plan</button>
+          <button id="monthAddEntryBtn" class="goal-btn sm">+ Add to Month</button>
+        </div>
+      </div>
+
+      <!-- Bright Portrait Left + Clean Month Header & Exam/Study Hub Right -->
+      <div class="month-hero-grid">
+        <div class="month-left-col">
+          <div id="monthArtBox" class="month-art-box" title="Click to view full-screen"></div>
+          <div class="month-target-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;">
+              <span id="monthTargetChip" style="color:var(--goal);">◆ Target: 96.5 kg</span>
+              <span id="monthActualSummary" class="muted" style="font-weight:700;">Start: 100 kg</span>
+            </div>
+            <div class="progress-track" style="height:8px;margin:7px 0 4px;">
+              <div id="monthProgressFill" class="progress-fill"></div>
+            </div>
+            <div id="monthGoalStats" class="muted" style="font-size:11px;">◆ 0/0 goal actions completed</div>
+          </div>
+        </div>
+
+        <div class="month-right-col">
+          <div class="month-header-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <h2 id="monthTitleHeading" style="margin:0;font-family:var(--font-serif);font-size:26px;">January 2027</h2>
+              <span id="monthGymBadge" class="chip" style="background:#DCFCE7;color:#15803D;border-color:#86EFAC;">◆ 0 Gym/Prep Sessions</span>
+            </div>
+            <div style="margin-top:8px;display:flex;align-items:center;gap:8px;">
+              <span class="muted" style="white-space:nowrap;">Theme:</span>
+              <input type="text" id="monthThemeInput" style="flex:1;border:1px solid transparent;background:var(--surface-2);padding:6px 10px;border-radius:8px;font-weight:600;">
+            </div>
+          </div>
+
+          <div class="exam-hub-card">
+            <div class="card-header" style="margin-bottom:0;">
+              <h3 class="card-title">Exams &amp; Linked Study Days</h3>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <button id="mobileExamToggleBtn" class="sm ghost mobile-exam-toggle" type="button">Show ▾</button>
+                <button id="quickOpenExamModalBtn" class="sm">+ Exam</button>
+                <button id="quickOpenAssignModalBtn" class="sm">+ Assign</button>
+              </div>
+            </div>
+            <div id="examHubBody" class="exam-hub-body mobile-collapsed" style="display:flex;flex-direction:column;gap:12px;">
+            <div id="monthExamTableWrap" style="overflow-x:auto;"></div>
+
+            <div class="quick-exam-bar">
+              <div>
+                <label for="qExamTitle">Quick Add Exam / Course</label>
+                <input type="text" id="qExamTitle" placeholder="e.g. Midterm Exam">
+              </div>
+              <div>
+                <label for="qExamDate">Exam Date</label>
+                <input type="date" id="qExamDate" min="2027-01-01" max="2027-12-31">
+              </div>
+              <div>
+                <label for="qStudyStart">Study Start</label>
+                <input type="date" id="qStudyStart" min="2027-01-01" max="2027-12-31">
+              </div>
+              <div>
+                <label for="qStudyEnd">Study End</label>
+                <input type="date" id="qStudyEnd" min="2027-01-01" max="2027-12-31">
+              </div>
+              <button id="qAddExamBtn" class="primary sm" style="height:32px;white-space:nowrap;">+ Add Exam & Study Days</button>
+            </div>
+
+            <div class="month-strip-wrap">
+              <div id="monthDayStrip" class="day-strip" aria-label="Monthly study, exam, and gym strip"></div>
+              <div id="monthCountdownBox" class="countdown-box"></div>
+            </div>
+            </div>
+          </div>
+
+          <div id="vbMonthPreview" class="vb-month-preview" title="Open Vision Board for this month"></div>
+        </div>
+      </div>
+
+      <div class="month-layout">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Calendar (Mon–Sun)</h3>
+            <span class="muted">Click any day to filter agenda; double-click to add an entry</span>
+          </div>
+          <div id="monthCalendarGrid" class="month-cal-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header" style="margin-bottom:8px;">
+            <h3 class="card-title" id="agendaHeading">Month Agenda</h3>
+            <button id="agendaShowAllBtn" class="sm ghost" style="display:none;">Show Full Month</button>
+          </div>
+          <div class="agenda-filter-row" id="agendaFilterBar">
+            <button class="agenda-filter-btn active" data-af="all">All</button>
+            <button class="agenda-filter-btn" data-af="goal">◆ Gym/Goal</button>
+            <button class="agenda-filter-btn" data-af="lectures">◷ Lectures</button>
+            <button class="agenda-filter-btn" data-af="tasks">Tasks/Exams</button>
+          </div>
+          <div id="monthAgendaList" style="max-height:590px;overflow-y:auto;padding-right:4px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VISION BOARD VIEW ==================== -->
+  <section id="view-vision" class="view" aria-label="Vision Board View">
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <select id="vbMonthSelect" aria-label="Select Vision Board month" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border-strong);font-weight:700;"></select>
+        <button id="vbUploadBtn" class="primary sm">+ Upload Photo</button>
+        <input type="file" id="vbFileInput" accept="image/*" multiple style="display:none">
+        <button id="vbAddNoteBtn" class="sm">+ Add Note</button>
+        <button id="vbAddAnchorBtn" class="goal-btn sm">◆ Pin Solaris Anchor</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="vbFullscreenBtn" class="sm">⛶ Full-Screen Preview</button>
+      </div>
+    </div>
+
+    <div class="vb-workspace">
+      <div id="vbCanvas" class="vb-canvas" tabindex="0" aria-label="Vision Board collage canvas"></div>
+
+      <div class="card" id="vbInspector">
+        <h3 class="card-title" style="margin-bottom:10px;">Item Controls</h3>
+        <div id="vbNoSelection" class="muted">
+          Upload a photo or add a note, then click any item on the collage to resize, tilt by 1°, layer, zoom/crop, or fill the board.
+        </div>
+        <div id="vbControls" style="display:none;">
+          <div class="form-row">
+            <label>Tilt Angle (1° steps)</label>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button id="vbTiltMinus" class="sm">-1°</button>
+              <input type="number" id="vbTiltInput" step="1" style="width:74px;text-align:center;">
+              <button id="vbTiltPlus" class="sm">+1°</button>
+              <button id="vbTiltReset" class="sm ghost">0°</button>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label>Layer Order</label>
+            <div style="display:flex;gap:6px;">
+              <button id="vbLayerBack" class="sm" style="flex:1;">↓ Back</button>
+              <button id="vbLayerFront" class="sm" style="flex:1;">↑ Front</button>
+            </div>
+          </div>
+
+          <div id="vbPhotoControls">
+            <div class="form-row">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" id="vbFillBoardChk"> Fill entire board
+              </label>
+            </div>
+            <div class="form-row">
+              <label>Zoom (<span id="vbZoomVal">100%</span>)</label>
+              <input type="range" id="vbZoomSlider" min="100" max="250" value="100" style="width:100%;">
+            </div>
+            <div class="form-row">
+              <label>Crop Position X (<span id="vbCropXVal">50%</span>)</label>
+              <input type="range" id="vbCropXSlider" min="0" max="100" value="50" style="width:100%;">
+            </div>
+            <div class="form-row">
+              <label>Crop Position Y (<span id="vbCropYVal">50%</span>)</label>
+              <input type="range" id="vbCropYSlider" min="0" max="100" value="50" style="width:100%;">
+            </div>
+          </div>
+
+          <div id="vbNoteControls" style="display:none;">
+            <div class="form-row">
+              <label>Note Text</label>
+              <textarea id="vbNoteTextarea" rows="4"></textarea>
+            </div>
+            <div class="form-row">
+              <label>Card Tint</label>
+              <select id="vbNoteBgSelect">
+                <option value="#FFFFFF">Crisp White</option>
+                <option value="#FFF1F2">Soft Coral</option>
+                <option value="#FEF9C3">Warm Sun</option>
+                <option value="#ECFDF5">Mint</option>
+                <option value="#EFF6FF">Sky</option>
+                <option value="#F5F3FF">Lavender</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:10px;">
+            <button id="vbDeleteBtn" class="danger sm" style="width:100%;">Delete Selected Item</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ==================== ENTRY MODAL ==================== -->
+<div id="entryModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="entryModalTitle">
+  <div class="modal">
+    <div class="card-header">
+      <h3 id="entryModalTitle" class="card-title">New 2027 Entry</h3>
+      <button class="ghost sm" onclick="closeModal('entryModal')">✕</button>
+    </div>
+
+    <input type="hidden" id="entryIdInput">
+
+    <div class="form-row">
+      <label for="entryTitleInput">Title</label>
+      <input type="text" id="entryTitleInput" placeholder="e.g. Midterm Exam or Project Report">
+    </div>
+
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label for="entryTypeInput">Entry Type</label>
+        <select id="entryTypeInput">
+          <option value="event">Event</option>
+          <option value="task">Task</option>
+          <option value="exam">Exam Day (+ Linked Study Days)</option>
+          <option value="assignment">Assignment Deadline (+ Work Days)</option>
+          <option value="project">Project</option>
+          <option value="milestone">Milestone</option>
+          <option value="location">Location / Trip</option>
+          <option value="birthday">Birthday</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="entryCategoryInput">Pillar / Color</label>
+        <select id="entryCategoryInput">
+          <option value="fitness">◆ Fitness (Coral)</option>
+          <option value="savings">€ Savings & Debt (Emerald)</option>
+          <option value="academics">▲ Academics (Cobalt)</option>
+          <option value="career">★ Career (Amber)</option>
+          <option value="social">● Social (Violet)</option>
+          <option value="personal">■ Personal / Travel (Slate)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label for="entryStartInput">Start / Exam / Due Date</label>
+        <input type="date" id="entryStartInput" min="2027-01-01" max="2027-12-31">
+      </div>
+      <div class="form-row">
+        <label for="entryEndInput">End Date (spans across months)</label>
+        <input type="date" id="entryEndInput" min="2027-01-01" max="2027-12-31">
+      </div>
+    </div>
+
+    <div id="assignmentWorkDaysBox" class="form-row" style="display:none;background:var(--academics-soft);padding:10px;border-radius:10px;border:1px solid #BFDBFE;">
+      <label id="linkedDaysLabel" style="color:var(--academics);">Linked Study / Work Days</label>
+      <div style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+        <input type="date" id="workDayPicker" min="2027-01-01" max="2027-12-31" style="flex:1;min-width:130px;">
+        <button type="button" id="addWorkDayBtn" class="sm">+ Add Single Day</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;align-items:center;flex-wrap:wrap;">
+        <span class="muted">Or range:</span>
+        <input type="date" id="workRangeStart" min="2027-01-01" max="2027-12-31" style="width:130px;padding:4px 6px;font-size:12px;">
+        <span class="muted">to</span>
+        <input type="date" id="workRangeEnd" min="2027-01-01" max="2027-12-31" style="width:130px;padding:4px 6px;font-size:12px;">
+        <button type="button" id="addWorkRangeBtn" class="sm">+ Add Range</button>
+      </div>
+      <div id="workDaysChips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+    </div>
+
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label for="entryRepeatInput">Weekly Repeat</label>
+        <select id="entryRepeatInput">
+          <option value="none">Does not repeat</option>
+          <option value="weekly">Repeat weekly until...</option>
+        </select>
+      </div>
+      <div class="form-row" id="repeatUntilWrap" style="display:none;">
+        <label for="entryRepeatUntilInput">Repeat Until</label>
+        <input type="date" id="entryRepeatUntilInput" min="2027-01-01" max="2027-12-31">
+      </div>
+    </div>
+
+    <div class="form-row" style="display:flex;gap:16px;flex-wrap:wrap;">
+      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0;">
+        <input type="checkbox" id="entryGoalChk"> <strong>◆ Goal Action</strong> (highlights in Year & Month)
+      </label>
+      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0;">
+        <input type="checkbox" id="entryRoutineChk"> Keep routine in Month (hide in Year by default)
+      </label>
+      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0;">
+        <input type="checkbox" id="entryDoneChk"> Completed
+      </label>
+    </div>
+
+    <div class="form-row">
+      <label for="entryNotesInput">Notes / Time window</label>
+      <textarea id="entryNotesInput" rows="2" placeholder="e.g. 07:30 morning off-peak slot or Exam Hall"></textarea>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
+      <button id="deleteEntryBtn" class="danger sm" style="display:none;">Delete</button>
+      <div style="display:flex;gap:8px;margin-left:auto;">
+        <button class="ghost" onclick="closeModal('entryModal')">Cancel</button>
+        <button id="saveEntryBtn" class="primary">Save Entry</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SUGGESTED PLAN REVIEW MODAL ==================== -->
+<div id="suggestionsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal wide">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">✦ Review & Add Monthly Pillar Check-Ins</h3>
+        <div class="muted">Your Q2/Q3/Q4/H2 gym & meal-prep schedule is already pre-loaded. Approve any optional pillar check-ins below.</div>
+      </div>
+      <button class="ghost sm" onclick="closeModal('suggestionsModal')">✕</button>
+    </div>
+    <div id="suggestionsList" style="max-height:55vh;overflow-y:auto;margin-bottom:14px;"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="ghost" onclick="closeModal('suggestionsModal')">Cancel</button>
+      <button id="approveSuggestionsBtn" class="goal-btn">Approve & Add Selected</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== AI PROMPT MODAL ==================== -->
+<div id="aiPromptModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal wide">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">✦ Copyable Monthly Planning Prompt</h3>
+        <div class="muted">Generated locally from your target, commitments, and free days. Nothing is sent anywhere unless you paste it.</div>
+      </div>
+      <button class="ghost sm" onclick="closeModal('aiPromptModal')">✕</button>
+    </div>
+    <textarea id="aiPromptText" rows="13" style="width:100%;font-family:monospace;font-size:12px;padding:10px;border:1px solid var(--border-strong);border-radius:8px;"></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+      <button class="ghost" onclick="closeModal('aiPromptModal')">Close</button>
+      <button id="copyPromptBtn" class="primary">Copy Prompt</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== AI IMPORT REVIEW MODAL ==================== -->
+<div id="aiImportModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal wide">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">↓ Review & Import Suggested Actions</h3>
+        <div class="muted">Paste lines as <code>YYYY-MM-DD | Title | category | goal</code> (or JSON array) and review every item before importing.</div>
+      </div>
+      <button class="ghost sm" onclick="closeModal('aiImportModal')">✕</button>
+    </div>
+    <div class="form-row">
+      <textarea id="aiImportRaw" rows="5" placeholder="2027-02-10 | Push Day (11:15) | fitness | true&#10;2027-02-14 | Submit Internship CV Batch | career | false"></textarea>
+      <button id="parseImportBtn" class="sm" style="margin-top:6px;">Parse & Preview Below</button>
+    </div>
+    <div id="aiImportPreview" style="max-height:36vh;overflow-y:auto;"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+      <button class="ghost" onclick="closeModal('aiImportModal')">Cancel</button>
+      <button id="confirmImportBtn" class="goal-btn" disabled>Import Checked Actions</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== RESTORE CONFIRM MODAL ==================== -->
+<div id="restoreModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="card-header">
+      <h3 class="card-title">Validated Backup Restore</h3>
+      <button class="ghost sm" onclick="closeModal('restoreModal')">✕</button>
+    </div>
+    <div id="restoreSummary" style="margin-bottom:14px;font-size:13px;"></div>
+    <div class="muted" style="margin-bottom:14px;">Your current planner data will be preserved in a local safety slot so you can revert at any time.</div>
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <button id="revertPrevBtn" class="sm" style="display:none;">↶ Revert to Previous Copy</button>
+      <div style="display:flex;gap:8px;margin-left:auto;">
+        <button class="ghost" onclick="closeModal('restoreModal')">Cancel</button>
+        <button id="confirmRestoreBtn" class="primary">Restore Validated Backup</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TIMETABLE SYNC MODAL ==================== -->
+<div id="timetableModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ttModalTitle">
+  <div class="modal wide">
+    <div class="card-header">
+      <div>
+        <h3 id="ttModalTitle" class="card-title">Live Class Timetable Sync (.ics)</h3>
+        <div class="muted">Checks your iCalendar (.ics) feed and caches classes locally for offline use.</div>
+      </div>
+      <button class="ghost sm" onclick="closeModal('timetableModal')">✕</button>
+    </div>
+
+    <div class="form-row">
+      <label for="ttUrlInput">iCalendar Subscription Link (edit anytime if you add/drop courses)</label>
+      <input type="text" id="ttUrlInput" placeholder="https://calendar.example.com/feed.ics">
+    </div>
+
+    <div class="form-row" style="display:flex;gap:18px;flex-wrap:wrap;">
+      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0;">
+        <input type="checkbox" id="ttAutoSyncChk"> Auto-check live link on launch (requires http://localhost)
+      </label>
+      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0;">
+        <input type="checkbox" id="ttShowMonthChk" checked> Show lectures in Month calendar &amp; agenda
+      </label>
+    </div>
+
+    <div id="ttStatusBox" style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12px;margin-bottom:14px;">
+      Not synced yet.
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button id="ttDownloadIcsBtn" class="sm" title="Opens your .ics link in a new tab to download the file">↓ Download .ics</button>
+        <button id="ttUploadIcsBtn" class="goal-btn sm" title="Import your downloaded iCalendar (.ics) file">↑ Upload .ics File</button>
+        <input type="file" id="ttIcsFileInput" accept=".ics,text/calendar" style="display:none">
+        <button id="ttClearBtn" class="danger sm">Clear Cached Lectures</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="ghost" onclick="closeModal('timetableModal')">Close</button>
+        <button id="ttSaveSyncBtn" class="primary">Save Link &amp; Sync Now</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== FULLSCREEN VISION BOARD ==================== -->
+<div id="fsOverlay" class="fs-overlay" role="dialog" aria-modal="true">
+  <div style="width:min(1200px,94vw);display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#fff;">
+    <strong id="fsTitle">Vision Board Preview</strong>
+    <button class="sm" onclick="closeFullscreenVB()">✕ Close (Esc)</button>
+  </div>
+  <div id="fsStage" class="fs-stage"></div>
+</div>
+
+
+<!-- ==================== CLOUD SYNC MODAL (GITHUB GIST) ==================== -->
+<div id="cloudSyncModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cloudModalTitle">
+  <div class="modal wide">
+    <div class="card-header">
+      <div>
+        <h3 id="cloudModalTitle" class="card-title">☁ Two-Way Cloud Sync (GitHub Gist)</h3>
+        <div class="muted">Syncs your entries, weigh-ins, lectures &amp; vision boards across laptop and phone via a private GitHub Gist.</div>
+      </div>
+      <button class="ghost sm" onclick="closeModal('cloudSyncModal')">✕</button>
+    </div>
+
+    <div id="cloudStatusBox" style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12px;margin-bottom:14px;">
+      Not connected yet.
+    </div>
+
+    <div class="form-row">
+      <label for="cloudTokenInput">GitHub Personal Access Token (Fine-grained: Account → Gists Read &amp; Write, or Classic: <code>gist</code>)</label>
+      <input type="password" id="cloudTokenInput" placeholder="github_pat_... or ghp_..." autocomplete="off">
+    </div>
+
+    <div class="form-row">
+      <label for="cloudGistIdInput">Private Gist ID (leave blank on your first device — auto-created or auto-found)</label>
+      <input type="text" id="cloudGistIdInput" placeholder="Auto-filled after connecting" autocomplete="off">
+    </div>
+
+    <div class="form-row" style="background:#F8FAFC;border:1px dashed var(--border-strong);border-radius:10px;padding:10px;">
+      <label for="cloudPairInput" style="margin-bottom:4px;">Quick Phone Pairing (paste code copied from your laptop)</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <input type="text" id="cloudPairInput" placeholder="Paste pairing code here..." style="flex:1;min-width:180px;">
+        <button id="cloudApplyPairBtn" class="sm" type="button">Apply Code</button>
+        <button id="cloudCopyPairBtn" class="sm" type="button" title="Copy token + Gist ID to paste on your phone">Copy Pairing Code</button>
+      </div>
+    </div>
+
+    <div class="form-row" style="display:flex;gap:16px;flex-wrap:wrap;">
+      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0;">
+        <input type="checkbox" id="cloudAutoSyncChk" checked> Auto-sync on launch, tab switch &amp; after edits
+      </label>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button id="cloudPullBtn" class="sm" type="button" title="Overwrite local data with cloud copy">↓ Pull Cloud</button>
+        <button id="cloudPushBtn" class="sm" type="button" title="Overwrite cloud copy with this device">↑ Push Local</button>
+        <button id="cloudDisconnectBtn" class="danger sm" type="button">Disconnect</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="ghost" type="button" onclick="closeModal('cloudSyncModal')">Close</button>
+        <button id="cloudSaveConnectBtn" class="goal-btn" type="button">Connect &amp; Sync</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+<nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+  <button class="mbn-btn" data-view="year"><span class="mbn-ico">▦</span><span>Year</span></button>
+  <button class="mbn-btn" data-view="goal"><span class="mbn-ico">◆</span><span>Goal</span></button>
+  <button class="mbn-btn mbn-add" id="mobileAddBtn" aria-label="New Entry"><span class="mbn-ico">+</span><span>Add</span></button>
+  <button class="mbn-btn" data-view="month"><span class="mbn-ico">◫</span><span>Month</span></button>
+  <button class="mbn-btn" data-view="vision"><span class="mbn-ico">✦</span><span>Board</span></button>
+</nav>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================================
+   SOLARIS '27 — Final Offline Self-Contained 2027 Personal Planner
+   ============================================================================ */
+const DEFAULT_ANCHOR_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 800'><defs><linearGradient id='bg' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%230F172A'/><stop offset='55%25' stop-color='%231E293B'/><stop offset='100%25' stop-color='%23334155'/></linearGradient><linearGradient id='sun' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%23FF2E5B'/><stop offset='55%25' stop-color='%23FF6B35'/><stop offset='100%25' stop-color='%23F59E0B'/></linearGradient></defs><rect width='600' height='800' fill='url(%23bg)'/><circle cx='300' cy='320' r='160' fill='url(%23sun)' opacity='0.18'/><polygon points='300,190 390,320 300,450 210,320' fill='url(%23sun)'/><text x='300' y='540' text-anchor='middle' fill='%23FFFFFF' font-family='Georgia,serif' font-size='44' font-weight='bold' letter-spacing='6'>SOLARIS '27</text><text x='300' y='585' text-anchor='middle' fill='%2394A3B8' font-family='sans-serif' font-size='18' letter-spacing='3'>PRIVATE VISION ANCHOR</text></svg>";
+const DEFAULT_TIMETABLE_URL = "";
+const STORAGE_KEY = 'solaris_2027_v2';
+const PREV_BACKUP_KEY = 'solaris_2027_prev_backup';
+const YEAR = 2027;
+const MONTH_NAMES = [
+  'January','February','March','April','May','June',
+  'July','August','September','October','November','December'
+];
+const MONTH_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DOW_MON = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const CAT_META = {
+  fitness:   { label: 'Fitness',   symbol: '◆', color: '#FF2E5B' },
+  savings:   { label: 'Savings',   symbol: '€', color: '#059669' },
+  academics: { label: 'Academics', symbol: '▲', color: '#2563EB' },
+  career:    { label: 'Career',    symbol: '★', color: '#D97706' },
+  social:    { label: 'Social',    symbol: '●', color: '#7C3AED' },
+  personal:  { label: 'Personal',  symbol: '■', color: '#475569' }
+};
+
+/* Front-loaded weight loss curve weights (sums to 1.0) */
+const CURVE_WEIGHTS = [0.14, 0.08, 0.12, 0.10, 0.10, 0.08, 0.06, 0.06, 0.08, 0.06, 0.06, 0.06];
+
+/* ---------- Date Utilities (Pure 2027 Calendar) ---------- */
+function daysInMonth(m) { return new Date(YEAR, m + 1, 0).getDate(); }
+function pad2(n) { return String(n).padStart(2, '0'); }
+function toISO(y, m, d) { return `${y}-${pad2(m + 1)}-${pad2(d)}`; }
+function parseISO(str) {
+  const [y, m, d] = str.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+function addDaysISO(iso, delta) {
+  const dt = parseISO(iso);
+  dt.setDate(dt.getDate() + delta);
+  const clampedY = dt.getFullYear();
+  if (clampedY < YEAR) return '2027-01-01';
+  if (clampedY > YEAR) return '2027-12-31';
+  return toISO(dt.getFullYear(), dt.getMonth(), dt.getDate());
+}
+function diffDaysISO(a, b) {
+  const da = Date.UTC(...a.split('-').map((v, i) => i === 1 ? Number(v) - 1 : Number(v)));
+  const db = Date.UTC(...b.split('-').map((v, i) => i === 1 ? Number(v) - 1 : Number(v)));
+  return Math.round((db - da) / 86400000);
+}
+function mondayIndex(dateObj) { return (dateObj.getDay() + 6) % 7; }
+function uid(prefix = 'e') {
+  return prefix + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+}
+
+function generateRecurringBlock(startISO, endISO, rules, category, goalLinked, routine) {
+  const out = [];
+  let cur = parseISO(startISO);
+  const end = parseISO(endISO);
+  while (cur <= end) {
+    const dow = cur.getDay();
+    const iso = toISO(cur.getFullYear(), cur.getMonth(), cur.getDate());
+    rules.forEach(r => {
+      if (r.dow === dow) {
+        out.push({
+          id: uid('gym'), title: r.title, type: 'task',
+          category, start: iso, end: iso,
+          goalLinked, routine, done: false, notes: r.notes || ''
+        });
+      }
+    });
+    cur.setDate(cur.getDate() + 1);
+  }
+  return out;
+}
+
+/* ---------- Default State (TU Delft Anchors + All Approved Gym & Meal Prep Days) ---------- */
+function buildCurveTargets(startVal, targetVal) {
+  const totalDelta = targetVal - startVal;
+  let cum = 0;
+  return CURVE_WEIGHTS.map((w, idx) => {
+    cum += w;
+    if (idx === 11) return Number(targetVal.toFixed(1));
+    return Number((startVal + totalDelta * cum).toFixed(1));
+  });
+}
+
+function createDefaultState() {
+  const targets = buildCurveTargets(0, 100);
+  const months = Array.from({ length: 12 }, (_, i) => ({
+    month: i,
+    theme: `${MONTH_NAMES[i]} Focus`,
+    target: targets[i],
+    priority: 'Set monthly priority...',
+    checkpoints: [
+      { id: uid('cp'), text: 'Week 1 check-in', done: false },
+      { id: uid('cp'), text: 'Week 2 check-in', done: false },
+      { id: uid('cp'), text: 'Week 3 check-in', done: false },
+      { id: uid('cp'), text: 'Week 4 month-end review', done: false }
+    ],
+    visionItems: []
+  }));
+
+  return {
+    schemaVersion: 1,
+    anchorImg: '',
+    goal: {
+      name: 'Primary 2027 Goal',
+      startValue: 0,
+      targetValue: 100,
+      unit: 'kg',
+      logs: []
+    },
+    pillars: {
+      savings:   { label: 'Savings & Finance', status: 'Set financial focus...' },
+      academics: { label: 'Academics', status: 'Set academic focus...' },
+      career:    { label: 'Career', status: 'Set career focus...' },
+      social:    { label: 'Social', status: 'Set social focus...' }
+    },
+    months,
+    entries: [],
+    timetable: {
+      url: '',
+      autoSync: false,
+      showInMonth: true,
+      lastSynced: null,
+      lastDiffText: '',
+      events: []
+    }
+  };
+}
+
+/* ---------- State, Undo & Persistence ---------- */
+let state = loadState();
+let undoStack = [];
+let activeView = 'year';
+let yearMode = 'timeline';
+let yearFilter = 'all';
+let yearSearch = '';
+let showRoutinesInYear = false;
+function getTodayInfo() {
+  const now = new Date();
+  const y = now.getFullYear();
+  if (y === YEAR) {
+    return {
+      is2027: true,
+      month: now.getMonth(),
+      iso: toISO(YEAR, now.getMonth(), now.getDate())
+    };
+  }
+  return {
+    is2027: false,
+    month: y > YEAR ? 11 : 0,
+    iso: null
+  };
+}
+const TODAY_INFO = getTodayInfo();
+let currentMonth = TODAY_INFO.month;
+let selectedMonthDay = null;
+let agendaFilter = 'all';
+let vbMonth = TODAY_INFO.month;
+let vbSelectedId = null;
+let pendingRestoreData = null;
+let animateNextResult = false;
+let tempWorkDays = [];
+let parsedImportItems = [];
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.schemaVersion === 1 && Array.isArray(parsed.months) && parsed.months.length === 12) {
+        if (!parsed.timetable) {
+          parsed.timetable = {
+            url: DEFAULT_TIMETABLE_URL,
+            autoSync: false,
+            showInMonth: true,
+            lastSynced: null,
+            lastDiffText: '',
+            events: []
+          };
+        }
+        return parsed;
+      }
+    }
+  } catch (err) {
+    console.warn('Failed to load state:', err);
+  }
+  return createDefaultState();
+}
+
+function pushUndo() {
+  undoStack.push(JSON.stringify(state));
+  if (undoStack.length > 35) undoStack.shift();
+  document.getElementById('undoBtn').disabled = undoStack.length === 0;
+}
+
+function undo() {
+  if (!undoStack.length) return;
+  state = JSON.parse(undoStack.pop());
+  document.getElementById('undoBtn').disabled = undoStack.length === 0;
+  saveState(false);
+  renderAll();
+  showToast('Undid last action');
+}
+
+function saveState(checkQuota = true, skipCloudPush = false) {
+  if (!skipCloudPush) {
+    state.updatedAt = new Date().toISOString();
+  }
+  try {
+    const serialized = JSON.stringify(state);
+    localStorage.setItem(STORAGE_KEY, serialized);
+    updateStorageMeter(serialized.length);
+    if (!skipCloudPush) scheduleCloudPush();
+  } catch (err) {
+    const banner = document.getElementById('storageBanner');
+    document.getElementById('storageBannerText').textContent =
+      'Storage is full! Changes could not be saved locally. Export a backup and remove a large Vision Board image.';
+    banner.classList.add('show');
+    showToast('⚠ Storage full — export a backup!');
+  }
+}
+
+function updateStorageMeter(byteLen) {
+  const approxLimit = 5 * 1024 * 1024;
+  const pct = Math.min(100, Math.round((byteLen / approxLimit) * 100));
+  const pill = document.getElementById('storagePill');
+  pill.textContent = `Storage: ${pct}%`;
+  const banner = document.getElementById('storageBanner');
+  if (pct >= 80) {
+    pill.classList.add('warn');
+    banner.classList.add('show');
+  } else {
+    pill.classList.remove('warn');
+    banner.classList.remove('show');
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ---------- Goal Math ---------- */
+function getLatestLog() {
+  if (!state.goal.logs.length) return null;
+  const sorted = [...state.goal.logs].sort((a, b) => a.date.localeCompare(b.date));
+  return sorted[sorted.length - 1];
+}
+
+function computeGoalProgress() {
+  const start = Number(state.goal.startValue);
+  const target = Number(state.goal.targetValue);
+  const latest = getLatestLog();
+  if (!latest) return { pct: 0, rawPct: 0, latest: null, remaining: target - start, reached: false };
+  const denom = target - start;
+  if (denom === 0) return { pct: 100, rawPct: 100, latest, remaining: 0, reached: true };
+  const rawPct = ((latest.value - start) / denom) * 100;
+  const pct = Math.max(0, Math.min(100, rawPct));
+  const remaining = target - latest.value;
+  return { pct, rawPct, latest, remaining, reached: rawPct >= 100 };
+}
+
+/* ---------- Vibrant Un-Dulled Month Anchor Artwork ---------- */
+function getAnchorImg() {
+  return (state && state.anchorImg) ? state.anchorImg : DEFAULT_ANCHOR_IMG;
+}
+function refreshAnchorImages() {
+  const src = getAnchorImg();
+  const t = document.getElementById('globalAnchorThumb');
+  const g = document.getElementById('goalAnchorImg');
+  if (t) t.src = src;
+  if (g) g.src = src;
+}
+
+function renderMonthArt(monthIdx) {
+  const { pct } = computeGoalProgress();
+  const labels = [
+    'WINTER SUNRISE · JAN', 'WINTER LIGHT · FEB', 'SPRING HORIZON · MAR',
+    'TULIP LIGHT · APRIL', 'GOLDEN PROMENADE · MAY', 'SOLSTICE GLOW · JUNE',
+    'SUMMER BRIDGE · JULY', 'WARM COAST · AUGUST', 'CRISP HORIZON · SEPT',
+    'AMBER SKYLINE · OCT', 'TWILIGHT CLARITY · NOV', 'RADIANT FINISH · DEC'
+  ];
+  return `
+    <img src="${getAnchorImg()}" alt="${MONTH_NAMES[monthIdx]} Solaris Anchor" onclick="openAnchorFullscreen()">
+    <div class="month-art-top">
+      <span style="font-size:10px;font-weight:800;letter-spacing:0.12em;color:#fff;background:rgba(15,23,42,0.72);padding:4px 10px;border-radius:999px;backdrop-filter:blur(6px);">${labels[monthIdx]}</span>
+      <span style="font-size:11px;font-weight:800;color:#fff;background:var(--grad-solar);padding:4px 10px;border-radius:999px;box-shadow:0 3px 10px rgba(255,46,91,0.4);">◆ ${Math.round(pct)}%</span>
+    </div>
+    <div class="month-art-bottom">
+      <span>Click to expand ⛶</span>
+    </div>
+  `;
+}
+
+function openAnchorFullscreen() {
+  const stage = document.getElementById('fsStage');
+  document.getElementById('fsTitle').textContent = 'SOLARIS ’27 — Vision Anchor';
+  stage.innerHTML = `<img src="${getAnchorImg()}" alt="SOLARIS 27 Anchor" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;">`;
+  document.getElementById('fsOverlay').classList.add('open');
+}
+
+/* ---------- Navigation & Rendering ---------- */
+function switchView(viewName) {
+  activeView = viewName;
+  document.querySelectorAll('.nav-tab, .mbn-btn[data-view]').forEach(btn => {
+    const isAct = btn.dataset.view === viewName;
+    btn.classList.toggle('active', isAct);
+    if (btn.classList.contains('nav-tab')) btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+  });
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + viewName));
+  renderActiveView();
+}
+
+function renderAll() {
+  refreshAnchorImages();
+  renderYearView();
+  renderGoalView();
+  renderMonthView();
+  renderVisionBoard();
+}
+
+function renderActiveView() {
+  if (activeView === 'year') renderYearView();
+  else if (activeView === 'goal') renderGoalView();
+  else if (activeView === 'month') renderMonthView();
+  else if (activeView === 'vision') renderVisionBoard();
+}
+
+/* ---------- GOAL VIEW ONLY: 4-Pillar Focus Cards with Clickable Squares ---------- */
+function renderGoalPillarsBar() {
+  const el = document.getElementById('goalPillarsBar');
+  const keys = ['savings', 'academics', 'career', 'social'];
+  el.innerHTML = keys.map(k => {
+    const p = state.pillars[k];
+    const items = state.entries.filter(e => e.category === k);
+    const done = items.filter(e => e.done).length;
+    const squaresHtml = items.slice(0, 14).map(it =>
+      `<span class="sq ${k} ${it.done ? 'done' : ''}" title="${escapeAttr(it.title)} (${it.start}) — click to toggle" onclick="toggleEntryDone('${it.id}', ${!it.done})"></span>`
+    ).join('');
+    const extraCount = items.length > 14 ? `<span class="muted" style="font-size:10px;">+${items.length - 14}</span>` : '';
+    return `
+      <div class="pillar-mini ${k}">
+        <div class="pillar-mini-top">
+          <span>${CAT_META[k].symbol} ${p.label}</span>
+          <span class="muted">${done}/${items.length}</span>
+        </div>
+        <input type="text" value="${escapeAttr(p.status)}" data-pillar="${k}" aria-label="${p.label} focus status">
+        <div class="sq-row">
+          ${squaresHtml}${extraCount}
+          ${items.length === 0 ? `<button class="sm ghost" style="padding:2px 7px;font-size:11px;border:1px dashed var(--border-strong);" onclick="openEntryModalWithCategory('${k}')">+ Add Action Square</button>` : `<button class="sm ghost" style="padding:0 5px;font-size:12px;" title="Add ${p.label} action" onclick="openEntryModalWithCategory('${k}')">+</button>`}
+        </div>
+      </div>
+    `;
+  }).join('');
+  el.querySelectorAll('input[data-pillar]').forEach(inp => {
+    inp.addEventListener('change', () => {
+      pushUndo();
+      state.pillars[inp.dataset.pillar].status = inp.value;
+      saveState();
+    });
+  });
+}
+
+function openEntryModalWithCategory(cat, type = 'task') {
+  openEntryModal(null, toISO(YEAR, currentMonth, 1));
+  document.getElementById('entryCategoryInput').value = cat;
+  document.getElementById('entryTypeInput').value = type;
+  toggleAssignmentBox();
+}
+
+/* ============================================================================
+   YEAR VIEW
+   ============================================================================ */
+function getFilteredEntries(forYear = true) {
+  return state.entries.filter(e => {
+    if (forYear && e.routine && !showRoutinesInYear) return false;
+    if (yearFilter === 'goal' && !e.goalLinked) return false;
+    if (yearFilter !== 'all' && yearFilter !== 'goal' && e.category !== yearFilter) return false;
+    if (yearSearch && !e.title.toLowerCase().includes(yearSearch.toLowerCase())) return false;
+    return true;
+  });
+}
+
+function renderYearView() {
+  const tlWrap = document.getElementById('yearTimelineContainer');
+  const gridWrap = document.getElementById('yearGridContainer');
+  tlWrap.style.display = yearMode === 'timeline' ? 'block' : 'none';
+  gridWrap.style.display = yearMode === 'grid' ? 'grid' : 'none';
+
+  const entries = getFilteredEntries(true);
+  if (yearMode === 'timeline') renderYearTimeline(tlWrap, entries);
+  else renderYearGrid12(gridWrap, entries);
+}
+
+function renderYearTimeline(container, entries) {
+  let html = `<div class="timeline-table">
+    <div class="tl-header">
+      <div class="tl-hcell">2027</div>
+      ${Array.from({ length: 31 }, (_, d) => `<div class="tl-hcell">${d + 1}</div>`).join('')}
+    </div>`;
+
+  for (let m = 0; m < 12; m++) {
+    const dim = daysInMonth(m);
+    const mStart = toISO(YEAR, m, 1);
+    const mEnd = toISO(YEAR, m, dim);
+
+    const mEntries = entries.filter(e => e.start <= mEnd && e.end >= mStart)
+      .sort((a, b) => a.start.localeCompare(b.start) || diffDaysISO(b.start, b.end) - diffDaysISO(a.start, a.end));
+
+    const lanes = [];
+    mEntries.forEach(e => {
+      const segStartDay = e.start < mStart ? 1 : Number(e.start.slice(8, 10));
+      const segEndDay = e.end > mEnd ? dim : Number(e.end.slice(8, 10));
+      let placed = false;
+      for (const lane of lanes) {
+        if (lane.every(item => segEndDay < item.s || segStartDay > item.e)) {
+          lane.push({ entry: e, s: segStartDay, e: segEndDay });
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) lanes.push([{ entry: e, s: segStartDay, e: segEndDay }]);
+    });
+
+    const goalCount = state.entries.filter(e => e.goalLinked && e.start <= mEnd && e.end >= mStart).length;
+    const minH = Math.max(60, 24 + lanes.length * 25);
+
+    html += `<div class="tl-row" data-month="${m}">
+      <div class="tl-month-label" onclick="openMonth(${m})" title="Open ${MONTH_NAMES[m]} view">
+        <span class="tl-month-name">${MONTH_SHORT[m]}</span>
+        <span class="tl-month-meta">◆ ${goalCount} · ${state.months[m].target}${state.goal.unit}</span>
+      </div>
+      <div class="tl-days-area" style="min-height:${minH}px;">
+        <div class="tl-day-grid">`;
+
+    for (let d = 1; d <= 31; d++) {
+      if (d > dim) {
+        html += `<div class="tl-day-cell invalid"></div>`;
+      } else {
+        const dt = new Date(YEAR, m, d);
+        const dow = dt.getDay();
+        const isWknd = dow === 0 || dow === 6;
+        const iso = toISO(YEAR, m, d);
+        const dowLetter = ['S','M','T','W','T','F','S'][dow];
+        const isToday = TODAY_INFO.iso === iso;
+        html += `<div class="tl-day-cell ${isWknd ? 'weekend' : ''} ${isToday ? 'is-today' : ''}" data-date="${iso}" title="${isToday ? iso + ' (Today)' : iso}">${dowLetter}</div>`;
+      }
+    }
+    html += `</div><div class="tl-bars-layer">`;
+
+    lanes.forEach(lane => {
+      html += `<div class="tl-lane">`;
+      lane.forEach(seg => {
+        const e = seg.entry;
+        const leftPct = ((seg.s - 1) / 31) * 100;
+        const widthPct = ((seg.e - seg.s + 1) / 31) * 100;
+        const sym = e.goalLinked ? '◆' : (e.type === 'exam' ? '●' : (e.type === 'assignment' ? '⚑' : CAT_META[e.category].symbol));
+        const isGymPrep = e.category === 'fitness' || /\b(gym|meal prep)\b/i.test(e.title);
+        const cls = `tl-bar cat-${e.category} ${e.goalLinked ? 'goal-linked' : ''} ${isGymPrep ? 'type-gym' : ''} ${e.type === 'exam' ? 'type-exam' : ''} ${e.type === 'assignment' ? 'type-assignment' : ''} ${e.done ? 'done' : ''}`;
+        html += `<div class="${cls}" draggable="true" data-id="${e.id}"
+            style="left:${leftPct}%;width:calc(${widthPct}% - 2px);"
+            title="${escapeAttr(e.title)} (${e.start} → ${e.end})">
+            <span>${sym} ${escapeHtml(e.title)}</span>
+            <span class="tl-resize-handle" data-resize-id="${e.id}" title="Drag to extend end date"></span>
+          </div>`;
+      });
+      html += `</div>`;
+    });
+
+    html += `</div></div></div>`;
+  }
+  html += `</div>`;
+  container.innerHTML = html;
+
+  container.querySelectorAll('.tl-day-cell:not(.invalid)').forEach(cell => {
+    cell.addEventListener('click', () => openEntryModal(null, cell.dataset.date));
+    cell.addEventListener('dragover', ev => { ev.preventDefault(); cell.classList.add('drop-target'); });
+    cell.addEventListener('dragleave', () => cell.classList.remove('drop-target'));
+    cell.addEventListener('drop', ev => {
+      ev.preventDefault();
+      cell.classList.remove('drop-target');
+      const id = ev.dataTransfer.getData('text/plain');
+      if (id) moveEntryToDate(id, cell.dataset.date);
+    });
+  });
+
+  container.querySelectorAll('.tl-bar').forEach(bar => {
+    bar.addEventListener('click', ev => {
+      if (ev.target.classList.contains('tl-resize-handle')) return;
+      ev.stopPropagation();
+      openEntryModal(bar.dataset.id);
+    });
+    bar.addEventListener('dragstart', ev => ev.dataTransfer.setData('text/plain', bar.dataset.id));
+  });
+
+  container.querySelectorAll('.tl-resize-handle').forEach(handle => {
+    handle.addEventListener('mousedown', ev => startBarResize(ev, handle.dataset.resizeId));
+  });
+}
+
+function moveEntryToDate(id, newStartISO) {
+  const entry = state.entries.find(e => e.id === id);
+  if (!entry || entry.start === newStartISO) return;
+  pushUndo();
+  const dur = diffDaysISO(entry.start, entry.end);
+  entry.start = newStartISO;
+  entry.end = addDaysISO(newStartISO, dur);
+  saveState();
+  renderAll();
+  showToast(`Moved "${entry.title}" to ${entry.start}`);
+}
+
+function startBarResize(ev, id) {
+  ev.preventDefault();
+  ev.stopPropagation();
+  const entry = state.entries.find(e => e.id === id);
+  if (!entry) return;
+  const onMove = (mEv) => {
+    const el = document.elementFromPoint(mEv.clientX, mEv.clientY);
+    const cell = el && el.closest && el.closest('.tl-day-cell[data-date]');
+    if (cell && cell.dataset.date >= entry.start) startBarResize._pendingEnd = cell.dataset.date;
+  };
+  const onUp = () => {
+    window.removeEventListener('mousemove', onMove);
+    window.removeEventListener('mouseup', onUp);
+    if (startBarResize._pendingEnd && startBarResize._pendingEnd !== entry.end) {
+      pushUndo();
+      entry.end = startBarResize._pendingEnd;
+      saveState();
+      renderAll();
+      showToast(`Extended "${entry.title}" to ${entry.end}`);
+    }
+    startBarResize._pendingEnd = null;
+  };
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onUp);
+}
+
+function renderYearGrid12(container, entries) {
+  let html = '';
+  for (let m = 0; m < 12; m++) {
+    const dim = daysInMonth(m);
+    const firstDow = mondayIndex(new Date(YEAR, m, 1));
+    html += `<div class="mini-cal-card">
+      <div class="mini-cal-head">
+        <div class="mini-cal-title" onclick="openMonth(${m})">${MONTH_NAMES[m]} <span class="muted">→</span></div>
+        <span class="muted">${state.months[m].target}${state.goal.unit}</span>
+      </div>
+      <div class="mini-cal-grid">
+        ${DOW_MON.map(d => `<div class="mini-dow">${d[0]}</div>`).join('')}`;
+    for (let b = 0; b < firstDow; b++) html += `<div class="mini-day empty"></div>`;
+    for (let d = 1; d <= dim; d++) {
+      const iso = toISO(YEAR, m, d);
+      const dayEntries = entries.filter(e => e.start <= iso && e.end >= iso);
+      const dots = dayEntries.slice(0, 4).map(e =>
+        `<span class="mini-dot ${e.goalLinked ? 'goal' : ''}" style="background:${e.type === 'exam' ? '#DC2626' : (e.type === 'assignment' ? '#EA580C' : ((e.category === 'fitness' || /\b(gym|meal prep)\b/i.test(e.title)) ? '#16A34A' : (e.goalLinked ? 'var(--goal)' : CAT_META[e.category].color)))}"></span>`
+      ).join('');
+      const isTodayMini = TODAY_INFO.iso === iso;
+      html += `<div class="mini-day ${isTodayMini ? 'is-today' : ''}" onclick="openEntryModal(null,'${iso}')" title="${isTodayMini ? iso + ' (Today)' : iso}">
+        <span>${d}</span>
+        <div class="mini-dots">${dots}</div>
+      </div>`;
+    }
+    html += `</div></div>`;
+  }
+  container.innerHTML = html;
+}
+
+/* ============================================================================
+   GOAL VIEW
+   ============================================================================ */
+function renderGoalView() {
+  renderGoalPillarsBar();
+  document.getElementById('goalStartInput').value = state.goal.startValue;
+  document.getElementById('goalTargetInput').value = state.goal.targetValue;
+  document.getElementById('goalUnitLabel1').textContent = state.goal.unit;
+
+  const goalEntries = state.entries.filter(e => e.goalLinked);
+  const completedCount = goalEntries.filter(e => e.done).length;
+  document.getElementById('statPlanned').textContent = goalEntries.length;
+  document.getElementById('statCompleted').textContent = completedCount;
+
+  const prog = computeGoalProgress();
+  const fill = document.getElementById('goalProgressFill');
+  fill.classList.toggle('animate-result', animateNextResult);
+  fill.style.width = `${prog.pct}%`;
+  animateNextResult = false;
+
+  if (prog.latest) {
+    document.getElementById('statActual').textContent = `${prog.latest.value.toFixed(1)} ${state.goal.unit}`;
+    document.getElementById('statActualDate').textContent = `Logged ${prog.latest.date}`;
+    const pctLabel = prog.rawPct > 100
+      ? `${Math.round(prog.rawPct)}% — Exceeded target!`
+      : `${Math.round(prog.rawPct)}% toward ${state.goal.targetValue} ${state.goal.unit}`;
+    document.getElementById('goalProgressCaption').textContent = pctLabel;
+    const remAbs = Math.abs(prog.remaining).toFixed(1);
+    document.getElementById('goalDeltaCaption').textContent = prog.reached
+      ? `${remAbs} ${state.goal.unit} beyond target`
+      : `${remAbs} ${state.goal.unit} to go`;
+  } else {
+    document.getElementById('statActual').textContent = '—';
+    document.getElementById('statActualDate').textContent = 'No weigh-in logged yet';
+    document.getElementById('goalProgressCaption').textContent = `0% toward ${state.goal.targetValue} ${state.goal.unit}`;
+    document.getElementById('goalDeltaCaption').textContent =
+      `${Math.abs(state.goal.targetValue - state.goal.startValue).toFixed(1)} ${state.goal.unit} total journey`;
+  }
+
+  const histEl = document.getElementById('resultHistoryList');
+  if (!state.goal.logs.length) {
+    histEl.innerHTML = `<div class="muted">Log your first weigh-in above to track actual results separately from completed workouts.</div>`;
+  } else {
+    const sorted = [...state.goal.logs].sort((a, b) => b.date.localeCompare(a.date));
+    histEl.innerHTML = sorted.map(l => `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--surface-2);font-size:12px;">
+        <div><strong>${l.value.toFixed(1)} ${state.goal.unit}</strong> · ${l.date} <span class="muted">${escapeHtml(l.note || '')}</span></div>
+        <div style="display:flex;gap:4px;">
+          <button class="sm ghost" onclick="correctLog('${l.id}')">Edit</button>
+          <button class="sm ghost" onclick="deleteLog('${l.id}')" style="color:#B91C1C;">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  const grid = document.getElementById('goalMonthsGrid');
+  grid.innerHTML = state.months.map((mObj, idx) => {
+    const mStart = toISO(YEAR, idx, 1);
+    const mEnd = toISO(YEAR, idx, daysInMonth(idx));
+    const mGoalActions = state.entries.filter(e => e.goalLinked && e.start <= mEnd && e.end >= mStart)
+      .sort((a, b) => a.start.localeCompare(b.start));
+    const nextAction = mGoalActions.find(e => !e.done);
+    const hasNoTime = mGoalActions.length === 0;
+
+    return `
+      <div class="goal-month-card ${hasNoTime ? 'no-time' : ''}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <strong style="font-size:15px;cursor:pointer;" onclick="openMonth(${idx})">${MONTH_NAMES[idx]} →</strong>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <span class="muted">Target:</span>
+            <input type="number" step="0.1" value="${mObj.target}" data-mtarget="${idx}"
+              style="width:66px;padding:3px 6px;border:1px solid var(--border-strong);border-radius:6px;font-weight:700;text-align:right;">
+            <span class="muted">${state.goal.unit}</span>
+          </div>
+        </div>
+
+        ${hasNoTime ? `<span class="warn-badge">⚠ No goal time scheduled yet</span>` :
+          `<span class="muted">◆ ${mGoalActions.filter(e=>e.done).length}/${mGoalActions.length} gym & prep actions done</span>`}
+
+        <div>
+          <div class="muted" style="margin-bottom:2px;">Monthly Priority</div>
+          <input type="text" value="${escapeAttr(mObj.priority)}" data-mpriority="${idx}"
+            style="width:100%;padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:12px;">
+        </div>
+
+        <div style="background:var(--surface-2);padding:7px 9px;border-radius:8px;font-size:12px;">
+          <span class="muted">Next unfinished action:</span><br>
+          <strong>${nextAction ? `◆ ${escapeHtml(nextAction.title)} (${nextAction.start})` : 'All done / None scheduled'}</strong>
+        </div>
+
+        <div>
+          <div class="muted" style="margin-bottom:4px;">Weekly Checkpoints</div>
+          ${mObj.checkpoints.map(cp => `
+            <div class="checkpoint-item">
+              <input type="checkbox" ${cp.done ? 'checked' : ''} data-cp-toggle="${idx}:${cp.id}">
+              <input type="text" value="${escapeAttr(cp.text)}" data-cp-text="${idx}:${cp.id}">
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  grid.querySelectorAll('input[data-mtarget]').forEach(inp => {
+    inp.addEventListener('change', () => {
+      pushUndo();
+      state.months[Number(inp.dataset.mtarget)].target = Number(inp.value);
+      saveState();
+    });
+  });
+  grid.querySelectorAll('input[data-mpriority]').forEach(inp => {
+    inp.addEventListener('change', () => {
+      pushUndo();
+      state.months[Number(inp.dataset.mpriority)].priority = inp.value;
+      saveState();
+    });
+  });
+  grid.querySelectorAll('input[data-cp-toggle]').forEach(chk => {
+    chk.addEventListener('change', () => {
+      const [mIdx, cpId] = chk.dataset.cpToggle.split(':');
+      pushUndo();
+      const cp = state.months[Number(mIdx)].checkpoints.find(c => c.id === cpId);
+      if (cp) cp.done = chk.checked;
+      saveState();
+    });
+  });
+  grid.querySelectorAll('input[data-cp-text]').forEach(inp => {
+    inp.addEventListener('change', () => {
+      const [mIdx, cpId] = inp.dataset.cpText.split(':');
+      pushUndo();
+      const cp = state.months[Number(mIdx)].checkpoints.find(c => c.id === cpId);
+      if (cp) cp.text = inp.value;
+      saveState();
+    });
+  });
+}
+
+function correctLog(id) {
+  const log = state.goal.logs.find(l => l.id === id);
+  if (!log) return;
+  const newValStr = prompt(`Correct weight (${state.goal.unit}) for ${log.date}:`, log.value);
+  if (newValStr === null) return;
+  const newVal = Number(newValStr);
+  if (Number.isNaN(newVal)) return showToast('Invalid number');
+  pushUndo();
+  log.value = newVal;
+  animateNextResult = true;
+  saveState();
+  renderAll();
+  showToast(`Corrected weigh-in to ${newVal.toFixed(1)} ${state.goal.unit}`);
+}
+
+function deleteLog(id) {
+  pushUndo();
+  state.goal.logs = state.goal.logs.filter(l => l.id !== id);
+  animateNextResult = true;
+  saveState();
+  renderAll();
+  showToast('Removed weigh-in log');
+}
+
+/* ---------- Optional Pillar Check-Ins Package ---------- */
+function buildSuggestedPlanPackages() {
+  return [
+    {
+      id: 'sug_savings',
+      label: 'Monthly Savings & Credit Card Payoff Check-In (1st of every month)',
+      generate: () => Array.from({ length: 12 }, (_, m) => ({
+        id: uid('sav'), title: 'Monthly Savings & CC Payoff Check-In', type: 'task',
+        category: 'savings', start: toISO(YEAR, m, 1), end: toISO(YEAR, m, 1),
+        goalLinked: false, routine: true, done: false, notes: 'Track monthly savings & payoff'
+      }))
+    },
+    {
+      id: 'sug_career',
+      label: 'Monthly Internship & Thesis Pipeline Sprint (10th of every month)',
+      generate: () => Array.from({ length: 12 }, (_, m) => ({
+        id: uid('car'), title: 'Internship & Thesis Applications Review', type: 'task',
+        category: 'career', start: toISO(YEAR, m, 10), end: toISO(YEAR, m, 10),
+        goalLinked: false, routine: true, done: false, notes: 'Follow up on career applications'
+      }))
+    },
+    {
+      id: 'sug_social',
+      label: 'Monthly Social & International Friends Anchor (15th of every month)',
+      generate: () => Array.from({ length: 12 }, (_, m) => ({
+        id: uid('soc'), title: 'Social / International Friends Event', type: 'event',
+        category: 'social', start: toISO(YEAR, m, 15), end: toISO(YEAR, m, 15),
+        goalLinked: false, routine: true, done: false, notes: 'Show up & expand international circle'
+      }))
+    }
+  ];
+}
+
+function openSuggestionsModal() {
+  const pkgs = buildSuggestedPlanPackages();
+  const list = document.getElementById('suggestionsList');
+  list.innerHTML = pkgs.map(p => `
+    <label style="display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;cursor:pointer;">
+      <input type="checkbox" checked value="${p.id}" style="margin-top:3px;">
+      <div>
+        <div style="font-weight:600;font-size:13px;">${escapeHtml(p.label)}</div>
+        <div class="muted">Adds 12 clickable squares to your Goal View pillar cards</div>
+      </div>
+    </label>
+  `).join('');
+  openModal('suggestionsModal');
+}
+
+/* ============================================================================
+   MONTH VIEW (No 4-pillar bar; Exam & Linked Study Days Hub + Vibrant Portrait)
+   ============================================================================ */
+function openMonth(mIdx, direction = null) {
+  currentMonth = (mIdx + 12) % 12;
+  selectedMonthDay = null;
+  switchView('month');
+  if (direction) {
+    const stage = document.getElementById('monthStage');
+    stage.classList.remove('turn-next', 'turn-prev');
+    void stage.offsetWidth;
+    stage.classList.add(direction === 'next' ? 'turn-next' : 'turn-prev');
+  }
+}
+
+function renderMonthView() {
+  const mObj = state.months[currentMonth];
+  const dim = daysInMonth(currentMonth);
+  const mStart = toISO(YEAR, currentMonth, 1);
+  const mEnd = toISO(YEAR, currentMonth, dim);
+
+  const dd = document.getElementById('monthSelectDropdown');
+  if (!dd.options.length) {
+    dd.innerHTML = MONTH_NAMES.map((n, i) => `<option value="${i}">${n} 2027</option>`).join('');
+  }
+  dd.value = currentMonth;
+
+  // Default quick-add exam dates to current month
+  const qDate = document.getElementById('qExamDate');
+  if (!qDate.value || !qDate.value.startsWith(`2027-${pad2(currentMonth+1)}`)) {
+    qDate.value = toISO(YEAR, currentMonth, Math.min(20, dim));
+    document.getElementById('qStudyStart').value = toISO(YEAR, currentMonth, Math.min(16, dim));
+    document.getElementById('qStudyEnd').value = toISO(YEAR, currentMonth, Math.min(19, dim));
+  }
+
+  document.getElementById('monthTitleHeading').textContent = `${MONTH_NAMES[currentMonth]} 2027`;
+  document.getElementById('monthTargetChip').textContent = `◆ Target: ${mObj.target} ${state.goal.unit}`;
+  document.getElementById('monthThemeInput').value = mObj.theme;
+  document.getElementById('monthArtBox').innerHTML = renderMonthArt(currentMonth);
+
+  const mEntries = state.entries.filter(e => e.start <= mEnd && e.end >= mStart)
+    .sort((a, b) => a.start.localeCompare(b.start));
+  const showLec = Boolean(state.timetable && state.timetable.showInMonth);
+  const lecChk = document.getElementById('monthShowLecturesChk');
+  if (lecChk) lecChk.checked = showLec;
+  const mLectures = showLec
+    ? (state.timetable.events || []).filter(l => l.start >= mStart && l.start <= mEnd)
+    : [];
+  const mGoal = mEntries.filter(e => e.goalLinked);
+  const mGoalDone = mGoal.filter(e => e.done).length;
+  document.getElementById('monthGoalStats').textContent = `◆ ${mGoalDone}/${mGoal.length} gym & prep actions completed`;
+  document.getElementById('monthGymBadge').textContent = `◆ ${mGoal.length} Gym & Prep Planned`;
+
+  const prog = computeGoalProgress();
+  document.getElementById('monthActualSummary').textContent = prog.latest
+    ? `Latest: ${prog.latest.value.toFixed(1)} ${state.goal.unit}`
+    : `Start: ${state.goal.startValue} ${state.goal.unit}`;
+  document.getElementById('monthProgressFill').style.width = `${prog.pct}%`;
+
+  // Render Exam Days & Linked Study Days Hub
+  renderMonthExamHub(mEntries, mStart, mEnd, dim);
+
+  // Vision Board preview thumbnail if items exist
+  const vbPrev = document.getElementById('vbMonthPreview');
+  if (mObj.visionItems && mObj.visionItems.length > 0) {
+    vbPrev.classList.add('show');
+    vbPrev.innerHTML = renderMiniVisionPreview(mObj.visionItems);
+    vbPrev.onclick = () => { vbMonth = currentMonth; switchView('vision'); };
+  } else {
+    vbPrev.classList.remove('show');
+    vbPrev.innerHTML = '';
+  }
+
+  // Month Calendar Grid (Mon-Sun)
+  const cal = document.getElementById('monthCalendarGrid');
+  const firstDow = mondayIndex(new Date(YEAR, currentMonth, 1));
+  let calHtml = DOW_MON.map(d => `<div class="m-dow">${d}</div>`).join('');
+  for (let b = 0; b < firstDow; b++) calHtml += `<div class="m-cell empty"></div>`;
+  for (let d = 1; d <= dim; d++) {
+    const iso = toISO(YEAR, currentMonth, d);
+    const dayEntries = mEntries.filter(e => e.start <= iso && e.end >= iso);
+    const dayLecs = mLectures.filter(l => l.start === iso);
+    const combined = [
+      ...dayEntries.map(e => ({ kind: 'entry', data: e })),
+      ...dayLecs.map(l => ({ kind: 'lecture', data: l }))
+    ];
+    const pills = combined.slice(0, 4).map(it => {
+      if (it.kind === 'lecture') {
+        const l = it.data;
+        const shortTitle = l.title.replace(/\s*-\s*.*$/, '').trim() || l.title;
+        const lbl = (l.startTime ? l.startTime + ' ' : '') + shortTitle;
+        const fullTip = (l.startTime ? l.startTime + (l.endTime ? '–' + l.endTime : '') + ' · ' : '') + l.title + (l.location ? ' · ' + l.location : '');
+        return `<div class="m-pill type-lecture" title="${escapeAttr(fullTip)}">◷ ${escapeHtml(lbl)}</div>`;
+      }
+      const e = it.data;
+      const sym = e.goalLinked ? '◆' : (e.type === 'exam' ? '●' : (e.type === 'assignment' ? '⚑' : CAT_META[e.category].symbol));
+      const isGymPrep = e.category === 'fitness' || /\b(gym|meal prep)\b/i.test(e.title);
+      return `<div class="m-pill cat-${e.category} ${e.goalLinked ? 'goal-linked' : ''} ${isGymPrep ? 'type-gym' : ''} ${e.type === 'exam' ? 'type-exam' : ''} ${e.type === 'assignment' ? 'type-assignment' : ''} ${e.done ? 'done' : ''}" title="${escapeAttr(e.title)}">${sym} ${escapeHtml(e.title)}</div>`;
+    }).join('');
+    const extra = combined.length > 4 ? `<div class="muted" style="font-size:10px;">+${combined.length - 4} more</div>` : '';
+    const mobileDots = combined.slice(0, 6).map(it => {
+      if (it.kind === 'lecture') return '<span class="m-dot-m lecture"></span>';
+      const e = it.data;
+      if (e.type === 'exam') return '<span class="m-dot-m exam"></span>';
+      if (e.type === 'assignment') return '<span class="m-dot-m assignment"></span>';
+      if (e.category === 'fitness' || /\b(gym|meal prep)\b/i.test(e.title)) return '<span class="m-dot-m gym"></span>';
+      return '<span class="m-dot-m other"></span>';
+    }).join('');
+    const isTodayCell = TODAY_INFO.iso === iso;
+    calHtml += `<div class="m-cell ${selectedMonthDay === iso ? 'selected' : ''} ${isTodayCell ? 'is-today' : ''}" data-day="${iso}">
+      <div class="m-cell-num"><span>${d}</span>${isTodayCell ? '<span class="today-badge">Today</span>' : ''}</div>
+      <div class="m-dots-mobile">${mobileDots}</div>
+      ${pills}${extra}
+    </div>`;
+  }
+  cal.innerHTML = calHtml;
+  cal.querySelectorAll('.m-cell[data-day]').forEach(cell => {
+    cell.addEventListener('click', () => {
+      selectedMonthDay = selectedMonthDay === cell.dataset.day ? null : cell.dataset.day;
+      renderMonthView();
+    });
+    cell.addEventListener('dblclick', () => openEntryModal(null, cell.dataset.day));
+  });
+
+  // Agenda (Entries + Synced Lectures)
+  const agendaEntries = selectedMonthDay
+    ? mEntries.filter(e => e.start <= selectedMonthDay && e.end >= selectedMonthDay)
+    : mEntries;
+  const agendaLectures = selectedMonthDay
+    ? mLectures.filter(l => l.start === selectedMonthDay)
+    : mLectures;
+  let mergedAgenda = [
+    ...agendaEntries.map(e => ({ kind: 'entry', sortKey: e.start + 'T00:00', data: e })),
+    ...agendaLectures.map(l => ({ kind: 'lecture', sortKey: l.start + 'T' + (l.startTime || '08:00'), data: l }))
+  ].sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+  if (agendaFilter === 'goal') mergedAgenda = mergedAgenda.filter(i => i.kind === 'entry' && i.data.goalLinked);
+  else if (agendaFilter === 'lectures') mergedAgenda = mergedAgenda.filter(i => i.kind === 'lecture');
+  else if (agendaFilter === 'tasks') mergedAgenda = mergedAgenda.filter(i => i.kind === 'entry' && !i.data.goalLinked);
+
+  document.getElementById('agendaHeading').textContent = selectedMonthDay
+    ? `Agenda — ${selectedMonthDay}` : `${MONTH_NAMES[currentMonth]} Agenda (${mergedAgenda.length})`;
+  document.getElementById('agendaShowAllBtn').style.display = selectedMonthDay ? 'inline-block' : 'none';
+
+  const agendaEl = document.getElementById('monthAgendaList');
+  if (!mergedAgenda.length) {
+    agendaEl.innerHTML = `<div class="muted">No entries for this period. Click "+ Add to Month" or double-click a day.</div>`;
+  } else {
+    agendaEl.innerHTML = mergedAgenda.map(item => {
+      if (item.kind === 'lecture') {
+        const l = item.data;
+        const timeStr = l.startTime ? `${l.startTime}${l.endTime ? '–' + l.endTime : ''}` : '';
+        return `
+          <div class="agenda-item type-lecture" style="padding:9px 11px;">
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:2px;">
+                <span style="font-size:11px;font-weight:800;color:#7C3AED;">◷ ${l.start}${timeStr ? ' · ' + timeStr : ''}</span>
+                <span class="chip" style="background:#F3E8FF;color:#6B21A8;border-color:#D8B4FE;font-size:10px;padding:1px 7px;flex-shrink:0;">Lecture</span>
+              </div>
+              <div style="font-weight:700;font-size:12.5px;color:#0F172A;line-height:1.35;">${escapeHtml(l.title)}</div>
+              ${l.location ? `<div class="muted" style="margin-top:2px;">${escapeHtml(l.location)}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }
+      const e = item.data;
+      const isGymPrep = e.category === 'fitness' || /\b(gym|meal prep)\b/i.test(e.title);
+      return `
+        <div class="agenda-item cat-${e.category} ${e.goalLinked ? 'goal-linked' : ''} ${isGymPrep ? 'type-gym' : ''} ${e.type === 'exam' ? 'type-exam' : ''} ${e.type === 'assignment' ? 'type-assignment' : ''} ${e.done ? 'done' : ''}">
+          <input type="checkbox" ${e.done ? 'checked' : ''} aria-label="Mark completed" onchange="toggleEntryDone('${e.id}', this.checked)" style="margin-top:3px;">
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:700;font-size:13px;">
+              ${e.goalLinked ? `<span style="color:${isGymPrep ? '#16A34A' : 'var(--goal)'};">◆</span> ` : ''}${e.type === 'exam' ? '<span style="color:#DC2626;">●</span> ' : ''}${e.type === 'assignment' ? '<span style="color:#EA580C;">⚑</span> ' : ''}${escapeHtml(e.title)}
+            </div>
+            <div class="muted">
+              ${e.start === e.end ? e.start : `${e.start} → ${e.end}`} · ${CAT_META[e.category].label} ${e.notes ? '· ' + escapeHtml(e.notes) : ''}
+            </div>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button class="sm ${e.goalLinked ? 'goal-btn' : 'ghost'}" title="Toggle Goal Action highlight" onclick="toggleGoalLink('${e.id}')">◆</button>
+            <button class="sm ghost" onclick="openEntryModal('${e.id}')">Edit</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+function renderMonthExamHub(mEntries, mStart, mEnd, dim) {
+  const examsAndAssigns = state.entries.filter(e =>
+    (e.type === 'exam' || e.type === 'assignment') && e.start >= mStart && e.start <= mEnd
+  ).sort((a, b) => a.start.localeCompare(b.start));
+
+  const wrap = document.getElementById('monthExamTableWrap');
+  if (!examsAndAssigns.length) {
+    wrap.innerHTML = `<div class="muted" style="padding:8px 4px;">No individual exam days or assignments added in ${MONTH_NAMES[currentMonth]} yet. Use Quick Add below to schedule an exam and auto-link its study days.</div>`;
+  } else {
+    wrap.innerHTML = `
+      <table class="exam-table">
+        <thead>
+          <tr>
+            <th>Exam / Assignment</th>
+            <th>Date</th>
+            <th>Linked Study / Work Days</th>
+            <th>Progress (Squares)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${examsAndAssigns.map(ex => {
+            const linked = state.entries.filter(x => x.linkedAssignmentId === ex.id).sort((a, b) => a.start.localeCompare(b.start));
+            const doneCount = linked.filter(x => x.done).length;
+            const rangeText = linked.length
+              ? (linked.length === 1 ? linked[0].start : `${linked[0].start.slice(5)} – ${linked[linked.length-1].start.slice(5)} (${linked.length}d)`)
+              : 'None linked';
+            const sqs = linked.map(lk =>
+              `<span class="sq academics ${lk.done ? 'done' : ''}" title="${escapeAttr(lk.title)} (${lk.start}) — click to toggle" onclick="toggleEntryDone('${lk.id}', ${!lk.done})"></span>`
+            ).join('');
+            const status = ex.done ? 'Done' : (doneCount > 0 ? 'In Progress' : 'Upcoming');
+            const dot = ex.type === 'exam' ? '<span style="color:#DC2626;font-weight:900;">●</span>' : '<span style="color:#EA580C;font-weight:900;">⚑</span>';
+            return `<tr>
+              <td style="font-weight:700;cursor:pointer;" onclick="openEntryModal('${ex.id}')">${dot} ${escapeHtml(ex.title)}</td>
+              <td style="white-space:nowrap;">${ex.start}</td>
+              <td class="muted">${rangeText}</td>
+              <td><div class="sq-row">${sqs} <span class="muted">${doneCount}/${linked.length}</span></div></td>
+              <td><span class="chip ${ex.done ? 'savings' : 'academics'}" style="font-size:10px;padding:2px 8px;">${status}</span></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  // 31-day visual strip (Exam dot, Study square, Gym diamond)
+  const stripEl = document.getElementById('monthDayStrip');
+  let studyDaysCount = 0;
+  let stripHtml = '';
+  for (let d = 1; d <= dim; d++) {
+    const iso = toISO(YEAR, currentMonth, d);
+    const dayItems = mEntries.filter(e => e.start <= iso && e.end >= iso);
+    const hasExam = dayItems.some(e => e.type === 'exam');
+    const hasAssign = dayItems.some(e => e.type === 'assignment');
+    const hasStudy = dayItems.some(e => e.linkedAssignmentId);
+    const hasGym = dayItems.some(e => e.goalLinked || e.category === 'fitness');
+    if (hasStudy) studyDaysCount++;
+    const cls = hasExam ? 'exam' : (hasAssign ? 'assignment' : (hasStudy ? 'study' : (hasGym ? 'gym' : '')));
+    const isTodayStrip = TODAY_INFO.iso === iso;
+    stripHtml += `<div class="ds-col ${isTodayStrip ? 'is-today' : ''}" onclick="selectDayFromStrip('${iso}')" title="${isTodayStrip ? iso + ' (Today)' : iso}">
+      <span class="ds-num">${d}</span>
+      <span class="ds-box ${cls}"></span>
+    </div>`;
+  }
+  stripEl.innerHTML = stripHtml;
+
+  // Countdown summary box
+  const nextEx = examsAndAssigns.find(e => !e.done);
+  const cdBox = document.getElementById('monthCountdownBox');
+  cdBox.innerHTML = `
+    <div style="font-weight:800;color:var(--ink);">Exam & Study Pulse</div>
+    <div class="muted" style="margin-top:2px;">${nextEx ? `Next: <strong>${escapeHtml(nextEx.title)}</strong> (${nextEx.start})` : 'No pending exams this month'}</div>
+    <div style="margin-top:4px;font-weight:700;color:var(--academics);">${studyDaysCount} Linked Study Days</div>
+  `;
+}
+
+function selectDayFromStrip(iso) {
+  selectedMonthDay = selectedMonthDay === iso ? null : iso;
+  renderMonthView();
+}
+
+function toggleEntryDone(id, checked) {
+  const e = state.entries.find(x => x.id === id);
+  if (!e) return;
+  pushUndo();
+  e.done = checked;
+  saveState();
+  renderAll();
+}
+
+function toggleGoalLink(id) {
+  const e = state.entries.find(x => x.id === id);
+  if (!e) return;
+  pushUndo();
+  e.goalLinked = !e.goalLinked;
+  saveState();
+  renderAll();
+  showToast(e.goalLinked ? 'Marked as ◆ Goal Action' : 'Removed Goal Action highlight');
+}
+
+/* ---------- AI Planning Prompt & Review-Before-Import ---------- */
+function openAIPromptModal() {
+  const mObj = state.months[currentMonth];
+  const dim = daysInMonth(currentMonth);
+  const mStart = toISO(YEAR, currentMonth, 1);
+  const mEnd = toISO(YEAR, currentMonth, dim);
+  const existing = state.entries.filter(e => e.start <= mEnd && e.end >= mStart);
+  const busyDays = new Set();
+  existing.forEach(e => {
+    if (!e.routine) {
+      let d = e.start < mStart ? mStart : e.start;
+      const stop = e.end > mEnd ? mEnd : e.end;
+      while (d <= stop) { busyDays.add(d); d = addDaysISO(d, 1); }
+    }
+  });
+  const latest = getLatestLog();
+  const promptText = `Help me plan ${MONTH_NAMES[currentMonth]} 2027 in SOLARIS '27.
+
+PRIMARY GOAL: Weight & Recomposition (${state.goal.startValue} ${state.goal.unit} -> ${state.goal.targetValue} ${state.goal.unit})
+- Current logged weight: ${latest ? latest.value + ' ' + state.goal.unit + ' (' + latest.date + ')' : 'Not logged yet'}
+- ${MONTH_NAMES[currentMonth]} month-end target: ${mObj.target} ${state.goal.unit}
+- Monthly priority: ${mObj.priority}
+
+OTHER 4 PILLARS TO PROTECT:
+- Savings & Debt: ${state.pillars.savings.status}
+- Academics: ${state.pillars.academics.status}
+- Career: ${state.pillars.career.status}
+- Social: ${state.pillars.social.status}
+
+EXISTING COMMITMENTS (${existing.length} entries, ${dim - busyDays.size} open non-anchor days):
+${existing.slice(0, 20).map(e => `- ${e.start}${e.end !== e.start ? ' to ' + e.end : ''}: ${e.title} [${e.category}]`).join('\n') || '- None yet'}
+
+Please suggest 6–10 concrete, realistic actions for ${MONTH_NAMES[currentMonth]} 2027 formatted strictly as:
+YYYY-MM-DD | Action Title | category (fitness/savings/academics/career/social) | goal (true/false)`;
+
+  document.getElementById('aiPromptText').value = promptText;
+  openModal('aiPromptModal');
+}
+
+function parseAIImportText() {
+  const raw = document.getElementById('aiImportRaw').value.trim();
+  parsedImportItems = [];
+  if (!raw) return;
+  try {
+    if (raw.startsWith('[')) {
+      const arr = JSON.parse(raw);
+      arr.forEach(item => {
+        if (item.date && item.title) {
+          parsedImportItems.push({
+            checked: true,
+            date: item.date,
+            title: String(item.title),
+            category: CAT_META[item.category] ? item.category : 'fitness',
+            goalLinked: Boolean(item.goal ?? item.goalLinked)
+          });
+        }
+      });
+    } else {
+      raw.split(/\r?\n/).forEach(line => {
+        const clean = line.replace(/^[-*•]\s*/, '').trim();
+        if (!clean) return;
+        const parts = clean.split('|').map(s => s.trim());
+        if (parts.length >= 2 && /^\d{4}-\d{2}-\d{2}$/.test(parts[0])) {
+          const cat = (parts[2] || 'fitness').toLowerCase();
+          parsedImportItems.push({
+            checked: true,
+            date: parts[0],
+            title: parts[1],
+            category: CAT_META[cat] ? cat : 'fitness',
+            goalLinked: String(parts[3] || '').toLowerCase() === 'true' || cat === 'fitness'
+          });
+        }
+      });
+    }
+  } catch (err) {
+    showToast('Could not parse input — check format');
+  }
+  renderImportPreview();
+}
+
+function renderImportPreview() {
+  const box = document.getElementById('aiImportPreview');
+  const btn = document.getElementById('confirmImportBtn');
+  if (!parsedImportItems.length) {
+    box.innerHTML = `<div class="muted">No valid lines parsed yet. Use: <code>2027-02-10 | Push Day | fitness | true</code></div>`;
+    btn.disabled = true;
+    return;
+  }
+  btn.disabled = false;
+  box.innerHTML = parsedImportItems.map((it, i) => `
+    <div style="display:grid;grid-template-columns:24px 128px 1fr 110px 70px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);">
+      <input type="checkbox" ${it.checked ? 'checked' : ''} onchange="parsedImportItems[${i}].checked=this.checked">
+      <input type="date" value="${it.date}" min="2027-01-01" max="2027-12-31" onchange="parsedImportItems[${i}].date=this.value" style="padding:4px;font-size:12px;">
+      <input type="text" value="${escapeAttr(it.title)}" onchange="parsedImportItems[${i}].title=this.value" style="padding:4px;font-size:12px;">
+      <select onchange="parsedImportItems[${i}].category=this.value" style="padding:4px;font-size:12px;">
+        ${Object.keys(CAT_META).map(k => `<option value="${k}" ${it.category === k ? 'selected' : ''}>${CAT_META[k].label}</option>`).join('')}
+      </select>
+      <label style="font-size:11px;display:flex;align-items:center;gap:3px;">
+        <input type="checkbox" ${it.goalLinked ? 'checked' : ''} onchange="parsedImportItems[${i}].goalLinked=this.checked"> ◆
+      </label>
+    </div>
+  `).join('');
+}
+
+/* ============================================================================
+   VISION BOARD VIEW
+   ============================================================================ */
+function renderVisionBoard() {
+  const sel = document.getElementById('vbMonthSelect');
+  if (!sel.options.length) {
+    sel.innerHTML = MONTH_NAMES.map((n, i) => `<option value="${i}">${n} 2027 Board</option>`).join('');
+  }
+  sel.value = vbMonth;
+
+  const canvas = document.getElementById('vbCanvas');
+  const items = state.months[vbMonth].visionItems || [];
+  canvas.innerHTML = '';
+
+  items.forEach(item => {
+    const el = document.createElement('div');
+    el.className = `vb-item ${item.id === vbSelectedId ? 'selected' : ''} ${item.fillBoard ? 'fill-board' : ''}`;
+    el.dataset.id = item.id;
+    el.style.left = item.x + 'px';
+    el.style.top = item.y + 'px';
+    el.style.width = item.w + 'px';
+    el.style.height = item.h + 'px';
+    el.style.zIndex = item.z || 1;
+    el.style.transform = `rotate(${item.rot || 0}deg)`;
+    el.style.borderRadius = item.fillBoard ? '0' : '8px';
+
+    if (item.type === 'photo') {
+      const wrap = document.createElement('div');
+      wrap.className = 'vb-photo-wrap';
+      wrap.style.borderRadius = item.fillBoard ? '0' : '6px';
+      const img = document.createElement('img');
+      img.src = item.src;
+      img.alt = 'Vision board photo';
+      img.style.objectPosition = `${item.cropX ?? 50}% ${item.cropY ?? 50}%`;
+      img.style.transform = `scale(${(item.zoom ?? 100) / 100})`;
+      wrap.appendChild(img);
+      el.appendChild(wrap);
+    } else {
+      const note = document.createElement('div');
+      note.className = 'vb-note';
+      note.style.background = item.bg || '#FFFFFF';
+      note.style.borderRadius = '6px';
+      note.textContent = item.text || 'Write a vision note...';
+      el.appendChild(note);
+    }
+
+    const rHandle = document.createElement('div');
+    rHandle.className = 'vb-resize';
+    rHandle.addEventListener('pointerdown', ev => startVBResize(ev, item.id));
+    el.appendChild(rHandle);
+
+    el.addEventListener('pointerdown', ev => {
+      if (ev.target === rHandle) return;
+      selectVBItem(item.id);
+      if (!item.fillBoard) startVBDrag(ev, item.id);
+    });
+
+    canvas.appendChild(el);
+  });
+
+  renderVBInspector();
+}
+
+function renderMiniVisionPreview(items) {
+  return `<div style="position:relative;width:100%;height:100%;overflow:hidden;">
+    ${items.map(it => {
+      if (it.type === 'photo') {
+        const style = it.fillBoard
+          ? `inset:0;width:100%;height:100%;`
+          : `left:${(it.x/900)*100}%;top:${(it.y/600)*100}%;width:${(it.w/900)*100}%;height:${(it.h/600)*100}%;`;
+        return `<img src="${it.src}" alt="" style="position:absolute;${style}object-fit:cover;object-position:${it.cropX??50}% ${it.cropY??50}%;transform:rotate(${it.rot||0}deg);z-index:${it.z||1};">`;
+      }
+      return `<div style="position:absolute;left:${(it.x/900)*100}%;top:${(it.y/600)*100}%;width:${(it.w/900)*100}%;height:${(it.h/600)*100}%;background:${it.bg||'#fff'};font-size:6px;padding:2px;overflow:hidden;transform:rotate(${it.rot||0}deg);z-index:${it.z||1};">${escapeHtml(it.text||'')}</div>`;
+    }).join('')}
+    <span style="position:absolute;right:6px;bottom:6px;background:rgba(15,23,42,0.78);color:#fff;font-size:10px;padding:2px 8px;border-radius:999px;z-index:99;">Vision Board (${items.length}) →</span>
+  </div>`;
+}
+
+function selectVBItem(id) {
+  vbSelectedId = id;
+  document.querySelectorAll('.vb-item').forEach(el => el.classList.toggle('selected', el.dataset.id === id));
+  renderVBInspector();
+}
+
+function getSelectedVBItem() {
+  return (state.months[vbMonth].visionItems || []).find(i => i.id === vbSelectedId) || null;
+}
+
+function renderVBInspector() {
+  const item = getSelectedVBItem();
+  document.getElementById('vbNoSelection').style.display = item ? 'none' : 'block';
+  document.getElementById('vbControls').style.display = item ? 'block' : 'none';
+  if (!item) return;
+
+  document.getElementById('vbTiltInput').value = item.rot || 0;
+  const isPhoto = item.type === 'photo';
+  document.getElementById('vbPhotoControls').style.display = isPhoto ? 'block' : 'none';
+  document.getElementById('vbNoteControls').style.display = isPhoto ? 'none' : 'block';
+
+  if (isPhoto) {
+    document.getElementById('vbFillBoardChk').checked = Boolean(item.fillBoard);
+    document.getElementById('vbZoomSlider').value = item.zoom ?? 100;
+    document.getElementById('vbZoomVal').textContent = (item.zoom ?? 100) + '%';
+    document.getElementById('vbCropXSlider').value = item.cropX ?? 50;
+    document.getElementById('vbCropXVal').textContent = (item.cropX ?? 50) + '%';
+    document.getElementById('vbCropYSlider').value = item.cropY ?? 50;
+    document.getElementById('vbCropYVal').textContent = (item.cropY ?? 50) + '%';
+  } else {
+    document.getElementById('vbNoteTextarea').value = item.text || '';
+    document.getElementById('vbNoteBgSelect').value = item.bg || '#FFFFFF';
+  }
+}
+
+function startVBDrag(ev, id) {
+  const item = state.months[vbMonth].visionItems.find(i => i.id === id);
+  if (!item) return;
+  const startX = ev.clientX, startY = ev.clientY;
+  const origX = item.x, origY = item.y;
+  let moved = false;
+  const onMove = (mEv) => {
+    const dx = mEv.clientX - startX, dy = mEv.clientY - startY;
+    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true;
+    item.x = Math.round(origX + dx);
+    item.y = Math.round(origY + dy);
+    const el = document.querySelector(`.vb-item[data-id="${id}"]`);
+    if (el) { el.style.left = item.x + 'px'; el.style.top = item.y + 'px'; }
+  };
+  const onUp = () => {
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    if (moved) {
+      const curX = item.x, curY = item.y;
+      item.x = origX; item.y = origY;
+      pushUndo();
+      item.x = curX; item.y = curY;
+      saveState();
+    }
+  };
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+}
+
+function startVBResize(ev, id) {
+  ev.stopPropagation();
+  const item = state.months[vbMonth].visionItems.find(i => i.id === id);
+  if (!item) return;
+  const startX = ev.clientX, startY = ev.clientY;
+  const origW = item.w, origH = item.h;
+  const aspect = item.aspect || (origW / origH);
+  const onMove = (mEv) => {
+    const dx = mEv.clientX - startX;
+    const newW = Math.max(70, Math.round(origW + dx));
+    item.w = newW;
+    item.h = item.type === 'photo' ? Math.max(50, Math.round(newW / aspect)) : Math.max(60, Math.round(origH + (mEv.clientY - startY)));
+    const el = document.querySelector(`.vb-item[data-id="${id}"]`);
+    if (el) { el.style.width = item.w + 'px'; el.style.height = item.h + 'px'; }
+  };
+  const onUp = () => {
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    const curW = item.w, curH = item.h;
+    item.w = origW; item.h = origH;
+    pushUndo();
+    item.w = curW; item.h = curH;
+    saveState();
+  };
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+}
+
+function handleVBPhotoFiles(fileList) {
+  Array.from(fileList).forEach(file => {
+    if (!file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 1100;
+        let tw = img.width, th = img.height;
+        if (tw > maxDim || th > maxDim) {
+          const ratio = Math.min(maxDim / tw, maxDim / th);
+          tw = Math.round(tw * ratio); th = Math.round(th * ratio);
+        }
+        const off = document.createElement('canvas');
+        off.width = tw; off.height = th;
+        off.getContext('2d').drawImage(img, 0, 0, tw, th);
+        const dataUrl = off.toDataURL('image/jpeg', 0.82);
+        const aspect = tw / th;
+        const initW = 240;
+        const initH = Math.round(initW / aspect);
+
+        pushUndo();
+        const items = state.months[vbMonth].visionItems;
+        const maxZ = items.reduce((m, i) => Math.max(m, i.z || 1), 0);
+        const newItem = {
+          id: uid('vb'), type: 'photo', src: dataUrl,
+          x: 40 + (items.length * 24) % 240, y: 40 + (items.length * 20) % 160,
+          w: initW, h: initH, aspect, rot: 0, z: maxZ + 1,
+          fillBoard: false, zoom: 100, cropX: 50, cropY: 50
+        };
+        items.push(newItem);
+        vbSelectedId = newItem.id;
+        saveState();
+        renderVisionBoard();
+        showToast('Photo added to Vision Board');
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function openFullscreenVB() {
+  const stage = document.getElementById('fsStage');
+  document.getElementById('fsTitle').textContent = `${MONTH_NAMES[vbMonth]} 2027 — Vision Board`;
+  stage.innerHTML = document.getElementById('vbCanvas').innerHTML;
+  stage.querySelectorAll('.vb-item').forEach(el => {
+    el.classList.remove('selected');
+    el.style.pointerEvents = 'none';
+  });
+  document.getElementById('fsOverlay').classList.add('open');
+}
+function closeFullscreenVB() { document.getElementById('fsOverlay').classList.remove('open'); }
+
+/* ============================================================================
+   ENTRY MODAL (Create / Edit / Exam Study Days / Assignment Work Days / Repeat)
+   ============================================================================ */
+function openEntryModal(id = null, defaultDate = null) {
+  const entry = id ? state.entries.find(e => e.id === id) : null;
+  document.getElementById('entryModalTitle').textContent = entry ? 'Edit Entry' : 'New 2027 Entry';
+  document.getElementById('entryIdInput').value = entry ? entry.id : '';
+  document.getElementById('entryTitleInput').value = entry ? entry.title : '';
+  document.getElementById('entryTypeInput').value = entry ? entry.type : 'task';
+  document.getElementById('entryCategoryInput').value = entry ? entry.category : 'fitness';
+  const startVal = entry ? entry.start : (defaultDate || toISO(YEAR, currentMonth, 1));
+  document.getElementById('entryStartInput').value = startVal;
+  document.getElementById('entryEndInput').value = entry ? entry.end : startVal;
+  document.getElementById('entryGoalChk').checked = entry ? Boolean(entry.goalLinked) : false;
+  document.getElementById('entryRoutineChk').checked = entry ? Boolean(entry.routine) : false;
+  document.getElementById('entryDoneChk').checked = entry ? Boolean(entry.done) : false;
+  document.getElementById('entryNotesInput').value = entry ? (entry.notes || '') : '';
+  document.getElementById('entryRepeatInput').value = 'none';
+  document.getElementById('repeatUntilWrap').style.display = 'none';
+  document.getElementById('deleteEntryBtn').style.display = entry ? 'inline-block' : 'none';
+
+  tempWorkDays = [];
+  if (entry && (entry.type === 'assignment' || entry.type === 'exam')) {
+    tempWorkDays = state.entries.filter(x => x.linkedAssignmentId === entry.id).map(x => x.start);
+  }
+  toggleAssignmentBox();
+  renderWorkDaysChips();
+  openModal('entryModal');
+  document.getElementById('entryTitleInput').focus();
+}
+
+function toggleAssignmentBox() {
+  const t = document.getElementById('entryTypeInput').value;
+  const show = t === 'assignment' || t === 'exam';
+  document.getElementById('assignmentWorkDaysBox').style.display = show ? 'block' : 'none';
+  if (show) {
+    document.getElementById('entryCategoryInput').value = 'academics';
+    document.getElementById('linkedDaysLabel').textContent = t === 'exam'
+      ? 'Linked Study Days (Pick individual days or a study range before this exam)'
+      : 'Linked Work Sessions (Pick days you’ll work on this assignment)';
+  }
+}
+
+function renderWorkDaysChips() {
+  const box = document.getElementById('workDaysChips');
+  box.innerHTML = tempWorkDays.sort().map(d => `
+    <span class="chip academics">${d} <button type="button" class="ghost sm" style="padding:0 3px;" onclick="removeWorkDay('${d}')">✕</button></span>
+  `).join('') || `<span class="muted">No linked study/work days picked yet</span>`;
+}
+function removeWorkDay(d) {
+  tempWorkDays = tempWorkDays.filter(x => x !== d);
+  renderWorkDaysChips();
+}
+
+function saveEntryFromModal() {
+  const id = document.getElementById('entryIdInput').value;
+  const title = document.getElementById('entryTitleInput').value.trim();
+  if (!title) return showToast('Please enter a title');
+  const type = document.getElementById('entryTypeInput').value;
+  const category = document.getElementById('entryCategoryInput').value;
+  const start = document.getElementById('entryStartInput').value;
+  let end = document.getElementById('entryEndInput').value || start;
+  if (end < start) end = start;
+  const goalLinked = document.getElementById('entryGoalChk').checked;
+  const routine = document.getElementById('entryRoutineChk').checked;
+  const done = document.getElementById('entryDoneChk').checked;
+  const notes = document.getElementById('entryNotesInput').value.trim();
+  const repeat = document.getElementById('entryRepeatInput').value;
+  const repeatUntil = document.getElementById('entryRepeatUntilInput').value;
+
+  pushUndo();
+  let savedId = id;
+  if (id) {
+    const e = state.entries.find(x => x.id === id);
+    if (e) Object.assign(e, { title, type, category, start, end, goalLinked, routine, done, notes });
+  } else {
+    savedId = uid('e');
+    state.entries.push({ id: savedId, title, type, category, start, end, goalLinked, routine, done, notes });
+
+    if (repeat === 'weekly' && repeatUntil && repeatUntil > start) {
+      const dur = diffDaysISO(start, end);
+      let nextStart = addDaysISO(start, 7);
+      while (nextStart <= repeatUntil && nextStart > start) {
+        const nextEnd = addDaysISO(nextStart, dur);
+        state.entries.push({
+          id: uid('rep'), title, type, category, start: nextStart, end: nextEnd,
+          goalLinked, routine, done: false, notes
+        });
+        const candidate = addDaysISO(nextStart, 7);
+        if (candidate === nextStart) break;
+        nextStart = candidate;
+      }
+    }
+  }
+
+  if (type === 'assignment' || type === 'exam') {
+    state.entries = state.entries.filter(x => x.linkedAssignmentId !== savedId);
+    const prefix = type === 'exam' ? 'Study for:' : 'Work on:';
+    const notePrefix = type === 'exam' ? 'Exam on' : 'Deadline';
+    tempWorkDays.forEach(wd => {
+      state.entries.push({
+        id: uid('lnk'), title: `${prefix} ${title}`, type: 'task',
+        category: 'academics', start: wd, end: wd,
+        goalLinked: false, routine: false, done: false,
+        notes: `${notePrefix} ${start}`, linkedAssignmentId: savedId
+      });
+    });
+  }
+
+  saveState();
+  closeModal('entryModal');
+  renderAll();
+  showToast('Saved entry');
+}
+
+/* ============================================================================
+   BACKUP EXPORT & VALIDATED RESTORE
+   ============================================================================ */
+function exportBackup() {
+  const today = new Date();
+  const stamp = `${today.getFullYear()}-${pad2(today.getMonth() + 1)}-${pad2(today.getDate())}`;
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `solaris-2027-backup-${stamp}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast(`Exported solaris-2027-backup-${stamp}.json`);
+}
+
+function validateBackupJSON(obj) {
+  if (!obj || typeof obj !== 'object') return 'File is not a valid JSON object.';
+  if (obj.schemaVersion !== 1) return 'Unsupported or missing schemaVersion.';
+  if (!obj.goal || typeof obj.goal.startValue !== 'number' || typeof obj.goal.targetValue !== 'number') return 'Missing goal settings.';
+  if (!Array.isArray(obj.months) || obj.months.length !== 12) return 'Months array must contain 12 months.';
+  if (!Array.isArray(obj.entries)) return 'Missing entries array.';
+  return null;
+}
+
+function handleRestoreFile(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const err = validateBackupJSON(parsed);
+      if (err) { showToast('Invalid backup: ' + err); return; }
+      pendingRestoreData = parsed;
+      const vbCount = parsed.months.reduce((s, m) => s + (m.visionItems ? m.visionItems.length : 0), 0);
+      document.getElementById('restoreSummary').innerHTML = `
+        <strong>Backup validated successfully ✓</strong><br>
+        Entries: <strong>${parsed.entries.length}</strong> · Weigh-in logs: <strong>${parsed.goal.logs.length}</strong> · Vision Board items: <strong>${vbCount}</strong>
+      `;
+      document.getElementById('revertPrevBtn').style.display =
+        localStorage.getItem(PREV_BACKUP_KEY) ? 'inline-block' : 'none';
+      openModal('restoreModal');
+    } catch (e) {
+      showToast('Could not parse JSON backup file.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+function escapeAttr(s) { return escapeHtml(s); }
+
+/* ============================================================================
+   EVENT BINDINGS & BOOTSTRAP
+   ============================================================================ */
+document.querySelectorAll('.nav-tab').forEach(btn => {
+  btn.addEventListener('click', () => switchView(btn.dataset.view));
+});
+document.getElementById('undoBtn').addEventListener('click', undo);
+document.getElementById('exportBtn').addEventListener('click', exportBackup);
+document.getElementById('restoreBtn').addEventListener('click', () => {
+  document.getElementById('restoreFileInput').value = '';
+  document.getElementById('restoreFileInput').click();
+});
+document.getElementById('restoreFileInput').addEventListener('change', ev => {
+  if (ev.target.files[0]) handleRestoreFile(ev.target.files[0]);
+});
+document.getElementById('confirmRestoreBtn').addEventListener('click', () => {
+  if (!pendingRestoreData) return;
+  try { localStorage.setItem(PREV_BACKUP_KEY, JSON.stringify(state)); } catch (e) {}
+  pushUndo();
+  state = pendingRestoreData;
+  pendingRestoreData = null;
+  saveState();
+  closeModal('restoreModal');
+  renderAll();
+  showToast('Backup restored (previous copy safely kept)');
+});
+document.getElementById('revertPrevBtn').addEventListener('click', () => {
+  const prev = localStorage.getItem(PREV_BACKUP_KEY);
+  if (!prev) return;
+  pushUndo();
+  state = JSON.parse(prev);
+  saveState();
+  closeModal('restoreModal');
+  renderAll();
+  showToast('Reverted to previous copy');
+});
+
+document.getElementById('addEntryGlobalBtn').addEventListener('click', () => openEntryModal());
+document.getElementById('monthAddEntryBtn').addEventListener('click', () => openEntryModal(null, selectedMonthDay || toISO(YEAR, currentMonth, 1)));
+document.getElementById('quickOpenExamModalBtn').addEventListener('click', () => openEntryModalWithCategory('academics', 'exam'));
+document.getElementById('quickOpenAssignModalBtn').addEventListener('click', () => openEntryModalWithCategory('academics', 'assignment'));
+
+// Quick Add Exam & Linked Study Days Range directly inside Month Hub
+document.getElementById('qAddExamBtn').addEventListener('click', () => {
+  const title = document.getElementById('qExamTitle').value.trim();
+  const exDate = document.getElementById('qExamDate').value;
+  const sStart = document.getElementById('qStudyStart').value;
+  const sEnd = document.getElementById('qStudyEnd').value;
+  if (!title || !exDate) return showToast('Enter an exam name and date');
+  pushUndo();
+  const examId = uid('ex');
+  state.entries.push({
+    id: examId, title, type: 'exam', category: 'academics',
+    start: exDate, end: exDate, goalLinked: false, routine: false, done: false, notes: 'Exam Day'
+  });
+  let addedStudy = 0;
+  if (sStart && sEnd && sEnd >= sStart) {
+    let d = sStart;
+    while (d <= sEnd && addedStudy < 31) {
+      state.entries.push({
+        id: uid('stu'), title: `Study for: ${title}`, type: 'task',
+        category: 'academics', start: d, end: d,
+        goalLinked: false, routine: false, done: false,
+        notes: `Exam on ${exDate}`, linkedAssignmentId: examId
+      });
+      addedStudy++;
+      const nxt = addDaysISO(d, 1);
+      if (nxt === d) break;
+      d = nxt;
+    }
+  }
+  document.getElementById('qExamTitle').value = '';
+  saveState();
+  renderAll();
+  showToast(`Added exam "${title}" + ${addedStudy} study days`);
+});
+
+// Year View controls
+document.getElementById('yearModeTimeline').addEventListener('click', () => {
+  yearMode = 'timeline';
+  document.getElementById('yearModeTimeline').classList.add('active');
+  document.getElementById('yearModeGrid').classList.remove('active');
+  renderYearView();
+});
+document.getElementById('yearModeGrid').addEventListener('click', () => {
+  yearMode = 'grid';
+  document.getElementById('yearModeGrid').classList.add('active');
+  document.getElementById('yearModeTimeline').classList.remove('active');
+  renderYearView();
+});
+document.getElementById('showRoutinesToggle').addEventListener('change', ev => {
+  showRoutinesInYear = ev.target.checked;
+  renderYearView();
+});
+document.querySelectorAll('#yearFilterBar [data-filter]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    yearFilter = btn.dataset.filter;
+    document.querySelectorAll('#yearFilterBar [data-filter]').forEach(b => b.classList.toggle('active', b === btn));
+    renderYearView();
+  });
+});
+document.getElementById('yearSearchInput').addEventListener('input', ev => {
+  yearSearch = ev.target.value;
+  renderYearView();
+});
+
+// Goal View controls
+document.getElementById('goalStartInput').addEventListener('change', ev => {
+  const v = Number(ev.target.value);
+  if (Number.isNaN(v)) return;
+  pushUndo(); state.goal.startValue = v; saveState(); renderAll();
+});
+document.getElementById('goalTargetInput').addEventListener('change', ev => {
+  const v = Number(ev.target.value);
+  if (Number.isNaN(v)) return;
+  pushUndo(); state.goal.targetValue = v; saveState(); renderAll();
+});
+document.getElementById('recalibrateBtn').addEventListener('click', () => {
+  pushUndo();
+  const targets = buildCurveTargets(state.goal.startValue, state.goal.targetValue);
+  state.months.forEach((m, i) => m.target = targets[i]);
+  saveState(); renderAll();
+  showToast('Recalibrated 12 monthly targets with front-loaded curve');
+});
+document.getElementById('logResultBtn').addEventListener('click', () => {
+  const date = document.getElementById('logDateInput').value;
+  const val = Number(document.getElementById('logValueInput').value);
+  const note = document.getElementById('logNoteInput').value.trim();
+  if (!date || Number.isNaN(val) || document.getElementById('logValueInput').value === '') {
+    return showToast('Enter a date and weight value');
+  }
+  pushUndo();
+  state.goal.logs.push({ id: uid('log'), date, value: val, note });
+  document.getElementById('logValueInput').value = '';
+  document.getElementById('logNoteInput').value = '';
+  animateNextResult = true;
+  saveState(); renderAll();
+  showToast(`Logged result: ${val.toFixed(1)} ${state.goal.unit}`);
+});
+document.getElementById('openSuggestionsBtn').addEventListener('click', openSuggestionsModal);
+document.getElementById('approveSuggestionsBtn').addEventListener('click', () => {
+  const checkedIds = Array.from(document.querySelectorAll('#suggestionsList input:checked')).map(i => i.value);
+  if (!checkedIds.length) return closeModal('suggestionsModal');
+  const pkgs = buildSuggestedPlanPackages().filter(p => checkedIds.includes(p.id));
+  pushUndo();
+  let added = 0;
+  pkgs.forEach(p => {
+    const items = p.generate();
+    state.entries.push(...items);
+    added += items.length;
+  });
+  saveState(); closeModal('suggestionsModal'); renderAll();
+  showToast(`Approved & added ${added} pillar check-ins`);
+});
+
+// Month View controls
+document.getElementById('prevMonthBtn').addEventListener('click', () => openMonth(currentMonth - 1, 'prev'));
+document.getElementById('nextMonthBtn').addEventListener('click', () => openMonth(currentMonth + 1, 'next'));
+document.getElementById('monthTodayBtn').addEventListener('click', () => {
+  const info = getTodayInfo();
+  openMonth(info.month);
+  if (info.is2027) {
+    selectedMonthDay = info.iso;
+    renderMonthView();
+    showToast(`Jumped to Today (${info.iso})`);
+  } else {
+    showToast(`Showing ${MONTH_NAMES[info.month]} 2027`);
+  }
+});
+document.getElementById('monthSelectDropdown').addEventListener('change', ev => openMonth(Number(ev.target.value)));
+document.getElementById('monthThemeInput').addEventListener('change', ev => {
+  pushUndo(); state.months[currentMonth].theme = ev.target.value; saveState();
+});
+document.querySelectorAll('#agendaFilterBar [data-af]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    agendaFilter = btn.dataset.af;
+    document.querySelectorAll('#agendaFilterBar [data-af]').forEach(b => b.classList.toggle('active', b === btn));
+    renderMonthView();
+  });
+});
+document.getElementById('agendaShowAllBtn').addEventListener('click', () => {
+  selectedMonthDay = null; renderMonthView();
+});
+document.getElementById('aiPromptBtn').addEventListener('click', openAIPromptModal);
+document.getElementById('copyPromptBtn').addEventListener('click', () => {
+  const ta = document.getElementById('aiPromptText');
+  ta.select();
+  navigator.clipboard ? navigator.clipboard.writeText(ta.value) : document.execCommand('copy');
+  showToast('Prompt copied to clipboard');
+});
+document.getElementById('aiImportBtn').addEventListener('click', () => {
+  parsedImportItems = [];
+  document.getElementById('aiImportRaw').value = '';
+  renderImportPreview();
+  openModal('aiImportModal');
+});
+document.getElementById('parseImportBtn').addEventListener('click', parseAIImportText);
+document.getElementById('confirmImportBtn').addEventListener('click', () => {
+  const toAdd = parsedImportItems.filter(i => i.checked);
+  if (!toAdd.length) return;
+  pushUndo();
+  toAdd.forEach(i => {
+    state.entries.push({
+      id: uid('imp'), title: i.title, type: 'task', category: i.category,
+      start: i.date, end: i.date, goalLinked: i.goalLinked, routine: false, done: false, notes: 'Imported after review'
+    });
+  });
+  saveState(); closeModal('aiImportModal'); renderAll();
+  showToast(`Imported ${toAdd.length} approved actions`);
+});
+
+// Entry Modal bindings
+document.getElementById('entryTypeInput').addEventListener('change', toggleAssignmentBox);
+document.getElementById('entryRepeatInput').addEventListener('change', ev => {
+  document.getElementById('repeatUntilWrap').style.display = ev.target.value === 'weekly' ? 'block' : 'none';
+});
+document.getElementById('addWorkDayBtn').addEventListener('click', () => {
+  const d = document.getElementById('workDayPicker').value;
+  if (d && !tempWorkDays.includes(d)) { tempWorkDays.push(d); renderWorkDaysChips(); }
+});
+document.getElementById('addWorkRangeBtn').addEventListener('click', () => {
+  const s = document.getElementById('workRangeStart').value;
+  const e = document.getElementById('workRangeEnd').value;
+  if (!s || !e || e < s) return showToast('Pick a valid start and end date');
+  let d = s, guard = 0;
+  while (d <= e && guard < 31) {
+    if (!tempWorkDays.includes(d)) tempWorkDays.push(d);
+    guard++;
+    const nxt = addDaysISO(d, 1);
+    if (nxt === d) break;
+    d = nxt;
+  }
+  renderWorkDaysChips();
+});
+document.getElementById('saveEntryBtn').addEventListener('click', saveEntryFromModal);
+document.getElementById('deleteEntryBtn').addEventListener('click', () => {
+  const id = document.getElementById('entryIdInput').value;
+  if (!id) return;
+  pushUndo();
+  state.entries = state.entries.filter(e => e.id !== id && e.linkedAssignmentId !== id);
+  saveState(); closeModal('entryModal'); renderAll();
+  showToast('Deleted entry');
+});
+
+// Vision Board controls
+document.getElementById('vbMonthSelect').addEventListener('change', ev => {
+  vbMonth = Number(ev.target.value); vbSelectedId = null; renderVisionBoard();
+});
+document.getElementById('vbUploadBtn').addEventListener('click', () => {
+  document.getElementById('vbFileInput').value = '';
+  document.getElementById('vbFileInput').click();
+});
+document.getElementById('vbFileInput').addEventListener('change', ev => handleVBPhotoFiles(ev.target.files));
+document.getElementById('vbAddNoteBtn').addEventListener('click', () => {
+  pushUndo();
+  const items = state.months[vbMonth].visionItems;
+  const maxZ = items.reduce((m, i) => Math.max(m, i.z || 1), 0);
+  const note = {
+    id: uid('vbn'), type: 'note', text: '2027 Intention...', bg: '#FFF1F2',
+    x: 60 + (items.length * 20) % 200, y: 60 + (items.length * 20) % 160,
+    w: 200, h: 140, rot: 0, z: maxZ + 1
+  };
+  items.push(note); vbSelectedId = note.id;
+  saveState(); renderVisionBoard();
+});
+document.getElementById('vbFullscreenBtn').addEventListener('click', openFullscreenVB);
+
+function mutateVBItem(fn) {
+  const it = getSelectedVBItem();
+  if (!it) return;
+  pushUndo(); fn(it); saveState(); renderVisionBoard();
+}
+document.getElementById('vbTiltMinus').addEventListener('click', () => mutateVBItem(it => it.rot = (it.rot || 0) - 1));
+document.getElementById('vbTiltPlus').addEventListener('click', () => mutateVBItem(it => it.rot = (it.rot || 0) + 1));
+document.getElementById('vbTiltReset').addEventListener('click', () => mutateVBItem(it => it.rot = 0));
+document.getElementById('vbTiltInput').addEventListener('change', ev => mutateVBItem(it => it.rot = Number(ev.target.value) || 0));
+document.getElementById('vbLayerFront').addEventListener('click', () => mutateVBItem(it => {
+  const maxZ = state.months[vbMonth].visionItems.reduce((m, x) => Math.max(m, x.z || 1), 0);
+  it.z = maxZ + 1;
+}));
+document.getElementById('vbLayerBack').addEventListener('click', () => mutateVBItem(it => {
+  it.z = Math.max(1, (it.z || 1) - 1);
+}));
+document.getElementById('vbFillBoardChk').addEventListener('change', ev => mutateVBItem(it => it.fillBoard = ev.target.checked));
+document.getElementById('vbZoomSlider').addEventListener('input', ev => {
+  const it = getSelectedVBItem(); if (!it) return;
+  it.zoom = Number(ev.target.value);
+  document.getElementById('vbZoomVal').textContent = it.zoom + '%';
+  renderVisionBoard();
+});
+document.getElementById('vbZoomSlider').addEventListener('change', () => saveState());
+document.getElementById('vbCropXSlider').addEventListener('input', ev => {
+  const it = getSelectedVBItem(); if (!it) return;
+  it.cropX = Number(ev.target.value);
+  document.getElementById('vbCropXVal').textContent = it.cropX + '%';
+  renderVisionBoard();
+});
+document.getElementById('vbCropXSlider').addEventListener('change', () => saveState());
+document.getElementById('vbCropYSlider').addEventListener('input', ev => {
+  const it = getSelectedVBItem(); if (!it) return;
+  it.cropY = Number(ev.target.value);
+  document.getElementById('vbCropYVal').textContent = it.cropY + '%';
+  renderVisionBoard();
+});
+document.getElementById('vbCropYSlider').addEventListener('change', () => saveState());
+document.getElementById('vbNoteTextarea').addEventListener('input', ev => {
+  const it = getSelectedVBItem(); if (!it) return;
+  it.text = ev.target.value;
+  renderVisionBoard();
+});
+document.getElementById('vbNoteTextarea').addEventListener('change', () => saveState());
+document.getElementById('vbNoteBgSelect').addEventListener('change', ev => mutateVBItem(it => it.bg = ev.target.value));
+document.getElementById('vbDeleteBtn').addEventListener('click', () => {
+  if (!vbSelectedId) return;
+  pushUndo();
+  state.months[vbMonth].visionItems = state.months[vbMonth].visionItems.filter(i => i.id !== vbSelectedId);
+  vbSelectedId = null; saveState(); renderVisionBoard();
+});
+
+// Keyboard shortcuts
+window.addEventListener('keydown', ev => {
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && !['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) {
+    ev.preventDefault(); undo();
+  }
+  if (ev.key === 'Escape') {
+    closeFullscreenVB();
+    document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+  }
+});
+
+// Initialize Solaris '27 Anchor image everywhere
+refreshAnchorImages();
+document.getElementById('globalAnchorPill').addEventListener('click', openAnchorFullscreen);
+document.getElementById('goalAnchorCard').addEventListener('click', openAnchorFullscreen);
+document.getElementById('uploadAnchorBtn').addEventListener('click', ev => {
+  ev.stopPropagation();
+  document.getElementById('anchorFileInput').value = '';
+  document.getElementById('anchorFileInput').click();
+});
+document.getElementById('anchorFileInput').addEventListener('change', ev => {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file || !file.type.startsWith('image/')) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 900;
+      let tw = img.width, th = img.height;
+      if (tw > maxDim || th > maxDim) {
+        const r = Math.min(maxDim / tw, maxDim / th);
+        tw = Math.round(tw * r); th = Math.round(th * r);
+      }
+      const off = document.createElement('canvas');
+      off.width = tw; off.height = th;
+      off.getContext('2d').drawImage(img, 0, 0, tw, th);
+      pushUndo();
+      state.anchorImg = off.toDataURL('image/jpeg', 0.80);
+      saveState();
+      renderAll();
+      showToast('Private Vision Anchor updated (synced via Gist only)');
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('vbAddAnchorBtn').addEventListener('click', () => {
+  pushUndo();
+  const items = state.months[vbMonth].visionItems;
+  const maxZ = items.reduce((m, i) => Math.max(m, i.z || 1), 0);
+  const newItem = {
+    id: uid('vb'), type: 'photo', src: getAnchorImg(),
+    x: 40 + (items.length * 22) % 220, y: 30 + (items.length * 18) % 140,
+    w: 240, h: 320, aspect: 0.75, rot: 0, z: maxZ + 1,
+    fillBoard: false, zoom: 100, cropX: 50, cropY: 22
+  };
+  items.push(newItem); vbSelectedId = newItem.id;
+  saveState(); renderVisionBoard();
+  showToast('Pinned SOLARIS ’27 Anchor to Vision Board');
+});
+
+
+/* ============================================================================
+   LIVE TIMETABLE SYNC (.ics Parser + Online Fetch + CORS Fallback + Offline Cache)
+   ============================================================================ */
+function parseICSDate(rawVal) {
+  // Handles YYYYMMDD, YYYYMMDDTHHMMSS, YYYYMMDDTHHMMSSZ
+  const clean = rawVal.trim();
+  const m = clean.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?/);
+  if (!m) return null;
+  const [, yr, mo, dy, hr, mn, sc, isUtc] = m;
+  if (hr === undefined) {
+    return { date: `${yr}-${mo}-${dy}`, time: '' };
+  }
+  if (isUtc === 'Z') {
+    const dt = new Date(Date.UTC(Number(yr), Number(mo) - 1, Number(dy), Number(hr), Number(mn), Number(sc || 0)));
+    return {
+      date: `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`,
+      time: `${pad2(dt.getHours())}:${pad2(dt.getMinutes())}`
+    };
+  }
+  return { date: `${yr}-${mo}-${dy}`, time: `${hr}:${mn}` };
+}
+
+function unescapeICS(str) {
+  return (str || '')
+    .replace(/\\n/gi, ' ')
+    .replace(/\\,/g, ',')
+    .replace(/\\;/g, ';')
+    .replace(/\\\\/g, '\\')
+    .trim();
+}
+
+function parseICSContent(icsText) {
+  // RFC 5545 line unfolding
+  const unfolded = icsText.replace(/\r\n[ \t]/g, '').replace(/\n[ \t]/g, '');
+  const lines = unfolded.split(/\r?\n/);
+  const events = [];
+  let cur = null;
+
+  for (const line of lines) {
+    if (line === 'BEGIN:VEVENT') {
+      cur = {};
+    } else if (line === 'END:VEVENT') {
+      if (cur && cur.dtstart && cur.summary) {
+        const s = parseICSDate(cur.dtstart);
+        const e = cur.dtend ? parseICSDate(cur.dtend) : null;
+        if (s && s.date.startsWith(String(YEAR) + '-')) {
+          events.push({
+            id: 'lec_' + (cur.uid || uid('u')).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) + '_' + s.date + '_' + (s.time || '00'),
+            uid: cur.uid || '',
+            title: unescapeICS(cur.summary),
+            start: s.date,
+            startTime: s.time,
+            endTime: e ? e.time : '',
+            location: unescapeICS(cur.location || ''),
+            description: unescapeICS(cur.description || '')
+          });
+        }
+      }
+      cur = null;
+    } else if (cur) {
+      const colonIdx = line.indexOf(':');
+      if (colonIdx === -1) continue;
+      const keyPart = line.slice(0, colonIdx).split(';')[0].toUpperCase();
+      const valPart = line.slice(colonIdx + 1);
+      if (keyPart === 'SUMMARY') cur.summary = valPart;
+      else if (keyPart === 'DTSTART') cur.dtstart = valPart;
+      else if (keyPart === 'DTEND') cur.dtend = valPart;
+      else if (keyPart === 'LOCATION') cur.location = valPart;
+      else if (keyPart === 'DESCRIPTION') cur.description = valPart;
+      else if (keyPart === 'UID') cur.uid = valPart;
+    }
+  }
+
+  // Deduplicate & sort
+  const seen = new Set();
+  return events
+    .filter(ev => {
+      const k = ev.start + '|' + ev.startTime + '|' + ev.title;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    })
+    .sort((a, b) => (a.start + a.startTime).localeCompare(b.start + b.startTime));
+}
+
+function setSyncDot(status) {
+  const dot = document.getElementById('ttSyncDot');
+  if (!dot) return;
+  dot.className = 'sync-dot' + (status ? ' ' + status : '');
+}
+
+function updateTimetableStatusUI(extraMsg = '') {
+  const tt = state.timetable;
+  const box = document.getElementById('ttStatusBox');
+  if (!box) return;
+  const count = (tt.events || []).length;
+  const syncedStr = tt.lastSynced ? new Date(tt.lastSynced).toLocaleString() : 'Never';
+  box.innerHTML = `
+    <div><strong>2027 Lectures Cached:</strong> ${count}</div>
+    <div><strong>Last Synced:</strong> ${syncedStr}</div>
+    ${tt.lastDiffText ? `<div style="color:#6B21A8;margin-top:3px;"><strong>Last Update:</strong> ${escapeHtml(tt.lastDiffText)}</div>` : ''}
+    ${extraMsg ? `<div style="color:#B45309;margin-top:4px;">${escapeHtml(extraMsg)}</div>` : ''}
+  `;
+  setSyncDot(count > 0 ? 'ok' : '');
+}
+
+function applyParsedTimetable(newEvents, silentIfUnchanged = false) {
+  const oldEvents = state.timetable.events || [];
+  const oldMap = new Map(oldEvents.map(e => [e.id, `${e.start}|${e.startTime}|${e.endTime}|${e.title}|${e.location}`]));
+  const newMap = new Map(newEvents.map(e => [e.id, `${e.start}|${e.startTime}|${e.endTime}|${e.title}|${e.location}`]));
+
+  let added = 0, updated = 0, removed = 0;
+  newMap.forEach((sig, id) => {
+    if (!oldMap.has(id)) added++;
+    else if (oldMap.get(id) !== sig) updated++;
+  });
+  oldMap.forEach((_, id) => {
+    if (!newMap.has(id)) removed++;
+  });
+
+  state.timetable.events = newEvents;
+  state.timetable.lastSynced = new Date().toISOString();
+  const hasChanges = added > 0 || updated > 0 || removed > 0;
+  state.timetable.lastDiffText = hasChanges
+    ? `+${added} added, ${updated} changed, -${removed} removed`
+    : 'Up to date (no changes detected)';
+
+  saveState();
+  renderMonthView();
+  updateTimetableStatusUI();
+
+  if (hasChanges || !silentIfUnchanged) {
+    showToast(`Timetable synced: ${newEvents.length} classes (${state.timetable.lastDiffText})`);
+  }
+}
+
+async function fetchWithTimeout(url, ms = 9000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchICSWithFallback(rawUrl) {
+  const cleanUrl = rawUrl.trim().replace(/^webcal:\/\//i, 'https://');
+  const attempts = [
+    { name: 'Direct', url: cleanUrl, jsonKey: null },
+    { name: 'AllOrigins (JSON)', url: `https://api.allorigins.win/get?url=${encodeURIComponent(cleanUrl)}`, jsonKey: 'contents' },
+    { name: 'AllOrigins (Raw)', url: `https://api.allorigins.win/raw?url=${encodeURIComponent(cleanUrl)}`, jsonKey: null },
+    { name: 'Cors.lol', url: `https://api.cors.lol/?url=${encodeURIComponent(cleanUrl)}`, jsonKey: null },
+    { name: 'Corsfix', url: `https://proxy.corsfix.com/?${cleanUrl}`, jsonKey: null },
+    { name: 'CorsProxy.io', url: `https://corsproxy.io/?url=${encodeURIComponent(cleanUrl)}`, jsonKey: null }
+  ];
+  const errors = [];
+  for (const att of attempts) {
+    try {
+      const resp = await fetchWithTimeout(att.url, 9000);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      let text = '';
+      if (att.jsonKey) {
+        const data = await resp.json();
+        text = data && data[att.jsonKey] ? String(data[att.jsonKey]) : '';
+      } else {
+        text = await resp.text();
+      }
+      if (text && text.includes('BEGIN:VCALENDAR')) return text;
+      throw new Error('Not a valid .ics feed');
+    } catch (err) {
+      errors.push(`${att.name}: ${err.name === 'AbortError' ? 'Timed out' : (err.message || 'Blocked')}`);
+    }
+  }
+  throw new Error(errors.join(' · '));
+}
+
+async function syncTimetable(silentIfUnchanged = false) {
+  const url = (state.timetable && state.timetable.url || '').trim();
+  if (!url) {
+    if (!silentIfUnchanged) showToast('Paste a timetable .ics link first');
+    return;
+  }
+  setSyncDot('syncing');
+  updateTimetableStatusUI('Checking live timetable feed...');
+  try {
+    const icsText = await fetchICSWithFallback(url);
+    const parsed = parseICSContent(icsText);
+    applyParsedTimetable(parsed, silentIfUnchanged);
+  } catch (err) {
+    setSyncDot('err');
+    const isFileProto = window.location.protocol === 'file:';
+    const hint = isFileProto
+      ? 'Browser blocked cross-origin fetch from a local file:// page. Click "Download .ics" below and upload/drop it here, or open via http://localhost (e.g. python -m http.server).'
+      : 'Could not reach the live feed right now. Click "Download .ics" below and upload/drop it here.';
+    updateTimetableStatusUI(`${hint}\nDetails: ${err.message}`);
+    if (!silentIfUnchanged) showToast('Live sync blocked — click Timetable for 1-click .ics import');
+  }
+}
+
+function openTimetableModal() {
+  document.getElementById('ttUrlInput').value = state.timetable.url || '';
+  document.getElementById('ttAutoSyncChk').checked = Boolean(state.timetable.autoSync);
+  document.getElementById('ttShowMonthChk').checked = Boolean(state.timetable.showInMonth);
+  updateTimetableStatusUI();
+  openModal('timetableModal');
+}
+
+document.getElementById('timetableBtn').addEventListener('click', openTimetableModal);
+document.getElementById('monthQuickSyncBtn').addEventListener('click', () => syncTimetable(false));
+document.getElementById('monthShowLecturesChk').addEventListener('change', ev => {
+  state.timetable.showInMonth = ev.target.checked;
+  saveState();
+  renderMonthView();
+});
+document.getElementById('ttSaveSyncBtn').addEventListener('click', () => {
+  state.timetable.url = document.getElementById('ttUrlInput').value.trim();
+  state.timetable.autoSync = document.getElementById('ttAutoSyncChk').checked;
+  state.timetable.showInMonth = document.getElementById('ttShowMonthChk').checked;
+  saveState();
+  syncTimetable(false);
+});
+document.getElementById('ttDownloadIcsBtn').addEventListener('click', () => {
+  const url = document.getElementById('ttUrlInput').value.trim().replace(/^webcal:\/\//i, 'https://');
+  if (!url) return showToast('Enter a timetable URL first');
+  window.open(url, '_blank', 'noopener');
+  showToast('Downloading .ics — click Upload .ics File (or drag it here) once saved');
+});
+const ttModalBox = document.getElementById('timetableModal');
+ttModalBox.addEventListener('dragover', ev => { ev.preventDefault(); });
+ttModalBox.addEventListener('drop', ev => {
+  ev.preventDefault();
+  const file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+  if (file && (file.name.toLowerCase().endsWith('.ics') || file.type.includes('calendar'))) {
+    const reader = new FileReader();
+    reader.onload = () => applyParsedTimetable(parseICSContent(reader.result || ''), false);
+    reader.readAsText(file);
+  }
+});
+document.getElementById('ttUploadIcsBtn').addEventListener('click', () => {
+  document.getElementById('ttIcsFileInput').value = '';
+  document.getElementById('ttIcsFileInput').click();
+});
+document.getElementById('ttIcsFileInput').addEventListener('change', ev => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const parsed = parseICSContent(reader.result || '');
+    applyParsedTimetable(parsed, false);
+  };
+  reader.readAsText(file);
+});
+document.getElementById('ttClearBtn').addEventListener('click', () => {
+  state.timetable.events = [];
+  state.timetable.lastDiffText = 'Cleared cached lectures';
+  saveState();
+  renderMonthView();
+  updateTimetableStatusUI();
+  showToast('Cleared cached lectures');
+});
+
+
+/* ============================================================================
+   GITHUB GIST TWO-WAY CLOUD SYNC + MOBILE UX HELPERS
+   ============================================================================ */
+const CLOUD_CFG_KEY = 'solaris_2027_cloud_cfg';
+const CLOUD_GIST_FILE = 'solaris-2027-data.json';
+let cloudPushTimer = null;
+let cloudSyncInFlight = false;
+let lastVisibilityPullAt = 0;
+
+function loadCloudCfg() {
+  try {
+    const raw = localStorage.getItem(CLOUD_CFG_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { token: '', gistId: '', autoSync: true, lastSyncedAt: null, lastStatus: '' };
+}
+
+function saveCloudCfg(cfg) {
+  try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+}
+
+let cloudCfg = loadCloudCfg();
+
+function setCloudDot(status) {
+  const dot = document.getElementById('cloudSyncDot');
+  if (!dot) return;
+  dot.className = 'sync-dot' + (status ? ' ' + status : '');
+}
+
+function updateCloudStatusUI(msg = '') {
+  const box = document.getElementById('cloudStatusBox');
+  const connected = Boolean(cloudCfg.token && cloudCfg.gistId);
+  if (box) {
+    const lastStr = cloudCfg.lastSyncedAt ? new Date(cloudCfg.lastSyncedAt).toLocaleString() : 'Never';
+    box.innerHTML = `
+      <div><strong>Status:</strong> ${connected ? '<span style="color:#059669;">Connected to Private GitHub Gist</span>' : 'Not connected'}</div>
+      ${cloudCfg.gistId ? `<div><strong>Gist ID:</strong> <code>${escapeHtml(cloudCfg.gistId)}</code></div>` : ''}
+      <div><strong>Last Cloud Sync:</strong> ${lastStr}</div>
+      ${(msg || cloudCfg.lastStatus) ? `<div style="color:#334155;margin-top:4px;">${escapeHtml(msg || cloudCfg.lastStatus)}</div>` : ''}
+    `;
+  }
+  if (!cloudCfg.token) setCloudDot('');
+  else if (connected) setCloudDot('ok');
+}
+
+function ghHeaders(token) {
+  return {
+    'Authorization': `Bearer ${token}`,
+    'Accept': 'application/vnd.github+json',
+    'Content-Type': 'application/json'
+  };
+}
+
+async function findOrCreateCloudGist(token) {
+  // 1. Search existing gists for solaris-2027-data.json
+  const listResp = await fetch('https://api.github.com/gists?per_page=100', {
+    headers: ghHeaders(token), cache: 'no-store'
+  });
+  if (!listResp.ok) throw new Error(`GitHub auth failed (HTTP ${listResp.status})`);
+  const gists = await listResp.json();
+  const existing = Array.isArray(gists) && gists.find(g => g.files && g.files[CLOUD_GIST_FILE]);
+  if (existing) return existing.id;
+
+  // 2. Otherwise create a new private (secret) Gist
+  if (!state.updatedAt) state.updatedAt = new Date().toISOString();
+  const createResp = await fetch('https://api.github.com/gists', {
+    method: 'POST',
+    headers: ghHeaders(token),
+    body: JSON.stringify({
+      description: 'SOLARIS 27 Personal Planner Sync (Private)',
+      public: false,
+      files: { [CLOUD_GIST_FILE]: { content: JSON.stringify(state) } }
+    })
+  });
+  if (!createResp.ok) throw new Error(`Could not create Gist (HTTP ${createResp.status})`);
+  const created = await createResp.json();
+  return created.id;
+}
+
+async function fetchRemoteState(token, gistId) {
+  const resp = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+    headers: ghHeaders(token), cache: 'no-store'
+  });
+  if (!resp.ok) throw new Error(`Could not read Gist (HTTP ${resp.status})`);
+  const data = await resp.json();
+  const fileObj = data.files && data.files[CLOUD_GIST_FILE];
+  if (!fileObj) throw new Error(`File ${CLOUD_GIST_FILE} not found in Gist`);
+  let rawText = fileObj.content || '';
+  if (fileObj.truncated && fileObj.raw_url) {
+    const rawResp = await fetch(fileObj.raw_url, { cache: 'no-store' });
+    if (!rawResp.ok) throw new Error(`Failed reading truncated Gist (HTTP ${rawResp.status})`);
+    rawText = await rawResp.text();
+  }
+  const parsed = JSON.parse(rawText);
+  const err = validateBackupJSON(parsed);
+  if (err) throw new Error('Invalid cloud state: ' + err);
+  return parsed;
+}
+
+async function pushStateToCloud(silent = true) {
+  if (!cloudCfg.token || !cloudCfg.gistId || cloudSyncInFlight) return;
+  cloudSyncInFlight = true;
+  setCloudDot('syncing');
+  try {
+    if (!state.updatedAt) state.updatedAt = new Date().toISOString();
+    const resp = await fetch(`https://api.github.com/gists/${encodeURIComponent(cloudCfg.gistId)}`, {
+      method: 'PATCH',
+      headers: ghHeaders(cloudCfg.token),
+      body: JSON.stringify({
+        files: { [CLOUD_GIST_FILE]: { content: JSON.stringify(state) } }
+      })
+    });
+    if (!resp.ok) throw new Error(`Push failed (HTTP ${resp.status})`);
+    cloudCfg.lastSyncedAt = new Date().toISOString();
+    cloudCfg.lastStatus = 'Saved to cloud ✓';
+    saveCloudCfg(cloudCfg);
+    setCloudDot('ok');
+    updateCloudStatusUI();
+    if (!silent) showToast('☁ Pushed local planner to cloud');
+  } catch (err) {
+    setCloudDot('err');
+    cloudCfg.lastStatus = 'Sync error: ' + err.message;
+    saveCloudCfg(cloudCfg);
+    updateCloudStatusUI();
+    if (!silent) showToast('Cloud push failed: ' + err.message);
+  } finally {
+    cloudSyncInFlight = false;
+  }
+}
+
+async function syncWithCloud(mode = 'auto', silent = true) {
+  if (!cloudCfg.token) {
+    if (!silent) showToast('Enter your GitHub token in Cloud Sync first');
+    return;
+  }
+  if (cloudSyncInFlight) return;
+  cloudSyncInFlight = true;
+  setCloudDot('syncing');
+  try {
+    if (!cloudCfg.gistId) {
+      cloudCfg.gistId = await findOrCreateCloudGist(cloudCfg.token);
+      saveCloudCfg(cloudCfg);
+    }
+    if (mode === 'push') {
+      cloudSyncInFlight = false;
+      return await pushStateToCloud(silent);
+    }
+    const remote = await fetchRemoteState(cloudCfg.token, cloudCfg.gistId);
+    const localTs = state.updatedAt ? Date.parse(state.updatedAt) : 0;
+    const remoteTs = remote.updatedAt ? Date.parse(remote.updatedAt) : 0;
+
+    if (mode === 'pull' || remoteTs > localTs) {
+      state = remote;
+      saveState(false, true);
+      renderAll();
+      cloudCfg.lastSyncedAt = new Date().toISOString();
+      cloudCfg.lastStatus = 'Pulled newer changes from cloud ✓';
+      saveCloudCfg(cloudCfg);
+      setCloudDot('ok');
+      updateCloudStatusUI();
+      showToast('☁ Synced latest changes from cloud');
+    } else if (localTs > remoteTs) {
+      cloudSyncInFlight = false;
+      await pushStateToCloud(silent);
+      return;
+    } else {
+      cloudCfg.lastSyncedAt = new Date().toISOString();
+      cloudCfg.lastStatus = 'Already up to date ✓';
+      saveCloudCfg(cloudCfg);
+      setCloudDot('ok');
+      updateCloudStatusUI();
+      if (!silent) showToast('☁ Cloud sync up to date');
+    }
+  } catch (err) {
+    setCloudDot('err');
+    cloudCfg.lastStatus = 'Error: ' + err.message;
+    saveCloudCfg(cloudCfg);
+    updateCloudStatusUI();
+    if (!silent) showToast('Cloud sync failed: ' + err.message);
+  } finally {
+    cloudSyncInFlight = false;
+  }
+}
+
+function scheduleCloudPush() {
+  if (!cloudCfg.token || !cloudCfg.gistId || !cloudCfg.autoSync) return;
+  clearTimeout(cloudPushTimer);
+  cloudPushTimer = setTimeout(() => pushStateToCloud(true), 1800);
+}
+
+function openCloudSyncModal() {
+  document.getElementById('cloudTokenInput').value = cloudCfg.token || '';
+  document.getElementById('cloudGistIdInput').value = cloudCfg.gistId || '';
+  document.getElementById('cloudAutoSyncChk').checked = cloudCfg.autoSync !== false;
+  document.getElementById('cloudPairInput').value = '';
+  updateCloudStatusUI();
+  openModal('cloudSyncModal');
+}
+
+document.getElementById('cloudSyncBtn').addEventListener('click', openCloudSyncModal);
+document.getElementById('cloudSaveConnectBtn').addEventListener('click', async () => {
+  const token = document.getElementById('cloudTokenInput').value.trim();
+  const gistId = document.getElementById('cloudGistIdInput').value.trim();
+  if (!token) return showToast('Paste your GitHub token first');
+  cloudCfg.token = token;
+  cloudCfg.gistId = gistId;
+  cloudCfg.autoSync = document.getElementById('cloudAutoSyncChk').checked;
+  saveCloudCfg(cloudCfg);
+  await syncWithCloud('auto', false);
+  document.getElementById('cloudGistIdInput').value = cloudCfg.gistId || '';
+});
+document.getElementById('cloudPullBtn').addEventListener('click', () => syncWithCloud('pull', false));
+document.getElementById('cloudPushBtn').addEventListener('click', () => syncWithCloud('push', false));
+document.getElementById('cloudDisconnectBtn').addEventListener('click', () => {
+  cloudCfg = { token: '', gistId: '', autoSync: true, lastSyncedAt: null, lastStatus: 'Disconnected' };
+  saveCloudCfg(cloudCfg);
+  document.getElementById('cloudTokenInput').value = '';
+  document.getElementById('cloudGistIdInput').value = '';
+  setCloudDot('');
+  updateCloudStatusUI();
+  showToast('Disconnected Cloud Sync on this device');
+});
+document.getElementById('cloudCopyPairBtn').addEventListener('click', () => {
+  if (!cloudCfg.token || !cloudCfg.gistId) return showToast('Connect Cloud Sync first to generate a pairing code');
+  const code = btoa(JSON.stringify({ t: cloudCfg.token, g: cloudCfg.gistId }));
+  navigator.clipboard ? navigator.clipboard.writeText(code) : prompt('Copy this pairing code for your phone:', code);
+  showToast('Pairing code copied — paste it on your phone');
+});
+document.getElementById('cloudApplyPairBtn').addEventListener('click', () => {
+  const raw = document.getElementById('cloudPairInput').value.trim();
+  if (!raw) return showToast('Paste a pairing code first');
+  try {
+    const obj = JSON.parse(atob(raw));
+    if (!obj.t || !obj.g) throw new Error('Incomplete code');
+    document.getElementById('cloudTokenInput').value = obj.t;
+    document.getElementById('cloudGistIdInput').value = obj.g;
+    showToast('Pairing code applied — tap Connect & Sync');
+  } catch (e) {
+    showToast('Invalid pairing code');
+  }
+});
+
+// Auto-pull when returning to the app on phone or reconnecting to internet
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && cloudCfg.token && cloudCfg.gistId && cloudCfg.autoSync) {
+    const now = Date.now();
+    if (now - lastVisibilityPullAt > 20000) {
+      lastVisibilityPullAt = now;
+      syncWithCloud('auto', true);
+    }
+  }
+});
+window.addEventListener('online', () => {
+  if (cloudCfg.token && cloudCfg.gistId && cloudCfg.autoSync) syncWithCloud('auto', true);
+});
+
+// Mobile Bottom Nav + Mobile Exam Hub Toggle
+document.querySelectorAll('.mbn-btn[data-view]').forEach(btn => {
+  btn.addEventListener('click', () => switchView(btn.dataset.view));
+});
+document.getElementById('mobileAddBtn').addEventListener('click', () => {
+  openEntryModal(null, selectedMonthDay || (TODAY_INFO.is2027 ? TODAY_INFO.iso : toISO(YEAR, currentMonth, 1)));
+});
+document.getElementById('mobileExamToggleBtn').addEventListener('click', () => {
+  const body = document.getElementById('examHubBody');
+  const collapsed = body.classList.toggle('mobile-collapsed');
+  document.getElementById('mobileExamToggleBtn').textContent = collapsed ? 'Show ▾' : 'Hide ▴';
+});
+
+// Initial render
+if (TODAY_INFO.is2027) {
+  const logDateEl = document.getElementById('logDateInput');
+  if (logDateEl) logDateEl.value = TODAY_INFO.iso;
+}
+updateStorageMeter(JSON.stringify(state).length);
+renderAll();
+if (TODAY_INFO.is2027) {
+  switchView('month');
+}
+updateTimetableStatusUI();
+if (window.innerWidth <= 768) {
+  yearMode = 'grid';
+  document.getElementById('yearModeGrid').classList.add('active');
+  document.getElementById('yearModeTimeline').classList.remove('active');
+  if (activeView === 'year') renderYearView();
+}
+updateCloudStatusUI();
+if (cloudCfg.token && cloudCfg.gistId && cloudCfg.autoSync) {
+  syncWithCloud('auto', true);
+}
+if (state.timetable && state.timetable.autoSync && state.timetable.url) {
+  syncTimetable(true);
+}
+</script>
+</body>
+</html>
